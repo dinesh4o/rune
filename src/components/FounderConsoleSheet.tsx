@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {
   Check,
+  CloudUpload,
   Crown,
   Loader2,
   RefreshCw,
@@ -15,6 +16,15 @@ import {
 import type {PlanTier} from '../types';
 import {supabase} from '../lib/supabase';
 import {signInWithGoogle} from '../services/supabaseSync';
+import {
+  CURRENT_APP_VERSION,
+  CURRENT_NATIVE_VERSION,
+  DEFAULT_RELEASE_URL,
+  VERSION_ENDPOINT,
+  forceRefreshOtaBundle,
+  isNativeCapacitorApp,
+  type OtaConfig,
+} from '../utils/version';
 
 export const FOUNDER_EMAIL = 'contactx2savesd@gmail.com';
 
@@ -67,7 +77,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
   onPurgeLocalSeed,
   onNotify,
 }) => {
-  const [tab, setTab] = useState<'users' | 'tools' | 'audit'>('users');
+  const [tab, setTab] = useState<'users' | 'ota' | 'tools' | 'audit'>('users');
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -77,6 +87,18 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
   const [search, setSearch] = useState('');
   const [savingId, setSavingId] = useState<string | null>(null);
   const [bannerText, setBannerText] = useState('');
+
+  // OTA Rollout state
+  const [otaVersion, setOtaVersion] = useState(CURRENT_APP_VERSION);
+  const [otaNativeVersion, setOtaNativeVersion] = useState(CURRENT_NATIVE_VERSION);
+  const [otaReleaseUrl, setOtaReleaseUrl] = useState(DEFAULT_RELEASE_URL);
+  const [otaNotes, setOtaNotes] = useState('');
+  const [otaEnabled, setOtaEnabled] = useState(true);
+  const [otaForceUpdate, setOtaForceUpdate] = useState(false);
+  const [otaSaving, setOtaSaving] = useState(false);
+  const [otaChecking, setOtaChecking] = useState(false);
+  const [liveManifest, setLiveManifest] = useState<OtaConfig | null>(null);
+  const [otaMetaText, setOtaMetaText] = useState('');
 
   const checkFounderSession = useCallback(async () => {
     setCheckingAuth(true);
@@ -92,15 +114,31 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
     setCheckingAuth(false);
   }, []);
 
+  const fetchLiveManifest = useCallback(async () => {
+    setOtaChecking(true);
+    try {
+      const res = await fetch(`${VERSION_ENDPOINT}?t=${Date.now()}`, {cache: 'no-store'});
+      if (res.ok) {
+        const json = (await res.json()) as OtaConfig;
+        setLiveManifest(json);
+      }
+    } catch {
+      // Offline
+    } finally {
+      setOtaChecking(false);
+    }
+  }, []);
+
   const loadData = useCallback(async () => {
     if (!supabase || !isFounderEmail(verifiedEmail)) return;
     setLoading(true);
     setError('');
     try {
-      const [usersRes, auditRes, cfgRes] = await Promise.all([
+      const [usersRes, auditRes, cfgRes, otaRes] = await Promise.all([
         supabase.rpc('admin_list_users'),
         supabase.from('admin_audit_log').select('*').order('created_at', {ascending: false}).limit(25),
         supabase.from('app_config').select('value').eq('key', 'announcement').maybeSingle(),
+        supabase.from('app_config').select('value').eq('key', 'ota_config').maybeSingle(),
       ]);
 
       if (usersRes.error) {
@@ -117,6 +155,19 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
         const txt = (cfgRes.data.value as {text?: string}).text;
         if (typeof txt === 'string') setBannerText(txt);
       }
+
+      if (otaRes.data?.value && typeof otaRes.data.value === 'object') {
+        const cfg = otaRes.data.value as OtaConfig;
+        if (cfg.version) setOtaVersion(cfg.version);
+        if (cfg.nativeVersion) setOtaNativeVersion(cfg.nativeVersion);
+        if (cfg.releaseUrl) setOtaReleaseUrl(cfg.releaseUrl);
+        if (typeof cfg.notes === 'string') setOtaNotes(cfg.notes);
+        if (typeof cfg.enabled === 'boolean') setOtaEnabled(cfg.enabled);
+        if (typeof cfg.forceUpdate === 'boolean') setOtaForceUpdate(cfg.forceUpdate);
+        if (cfg.updatedAt) {
+          setOtaMetaText(`Last pushed ${cfg.updatedAt.slice(0, 16).replace('T', ' ')}`);
+        }
+      }
     } catch {
       setError('Could not load founder dashboard data.');
     } finally {
@@ -127,7 +178,8 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
   useEffect(() => {
     if (!open) return;
     void checkFounderSession();
-  }, [open, checkFounderSession]);
+    void fetchLiveManifest();
+  }, [open, checkFounderSession, fetchLiveManifest]);
 
   useEffect(() => {
     if (open && isFounderEmail(verifiedEmail)) {
@@ -171,12 +223,52 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
     onNotify(`Onboarding ${nextVal ? 'completed' : 'reset'} for ${user.email}.`);
   };
 
+  const handlePublishOta = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setOtaSaving(true);
+    const nowIso = new Date().toISOString();
+    const payload: OtaConfig = {
+      version: otaVersion.trim() || CURRENT_APP_VERSION,
+      nativeVersion: otaNativeVersion.trim() || CURRENT_NATIVE_VERSION,
+      releaseUrl: otaReleaseUrl.trim() || DEFAULT_RELEASE_URL,
+      notes: otaNotes.trim(),
+      enabled: otaEnabled,
+      forceUpdate: otaForceUpdate,
+      updatedAt: nowIso,
+      updatedBy: verifiedEmail ?? FOUNDER_EMAIL,
+    };
+
+    const {error: err} = await supabase.from('app_config').upsert({
+      key: 'ota_config',
+      value: payload,
+      updated_at: nowIso,
+    });
+    setOtaSaving(false);
+
+    if (err) {
+      onNotify(err.message);
+      return;
+    }
+
+    // Best-effort audit log entry
+    void supabase.from('admin_audit_log').insert({
+      actor_email: verifiedEmail ?? FOUNDER_EMAIL,
+      action: 'publish_ota_config',
+      details: payload as unknown as Record<string, unknown>,
+    });
+
+    setOtaMetaText(`Last pushed ${nowIso.slice(0, 16).replace('T', ' ')}`);
+    onNotify(`OTA config published (v${payload.version}).`);
+    void loadData();
+  };
+
   const handlePurgeAllLegacy = async () => {
     onPurgeLocalSeed();
     if (supabase && isFounderEmail(verifiedEmail)) {
       const {data, error: err} = await supabase.rpc('admin_purge_legacy_seed');
       if (err) {
-        onNotify(`Local cleared (DB RPC pending admin_setup.sql)`);
+        onNotify('Local cleared (DB RPC pending admin_setup.sql)');
       } else {
         const res = data as {transactions?: number; accounts?: number};
         onNotify(`Purged ${res?.accounts ?? 0} cards & ${res?.transactions ?? 0} seeded entries.`);
@@ -257,11 +349,14 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                 {isAuthorized && (
                   <button
                     type="button"
-                    onClick={() => void loadData()}
+                    onClick={() => {
+                      void loadData();
+                      void fetchLiveManifest();
+                    }}
                     aria-label="Refresh"
                     className="w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] inline-flex items-center justify-center cursor-pointer"
                   >
-                    <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-4 h-4 ${loading || otaChecking ? 'animate-spin' : ''}`} />
                   </button>
                 )}
                 <button
@@ -282,7 +377,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                 </div>
               ) : !isAuthorized ? (
                 <div className="py-12 max-w-[380px] mx-auto flex flex-col items-center text-center gap-4">
-                  <span className="w-14 h-14 rounded-2xl bg-[#FFF6D6] dark:bg-[#2A220A] text-[#FFB800] dark:text-[#FFB800] inline-flex items-center justify-center">
+                  <span className="w-14 h-14 rounded-2xl bg-[#FFF6D6] dark:bg-[#2A220A] text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center">
                     <Crown className="w-7 h-7" />
                   </span>
                   <h3 className="font-display text-2xl font-bold">Founder sign-in required</h3>
@@ -318,10 +413,11 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                   </div>
 
                   {/* Section pills */}
-                  <div className="inline-flex p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] self-start">
+                  <div className="inline-flex p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] self-start overflow-x-auto max-w-full no-scrollbar">
                     {(
                       [
                         {id: 'users', label: 'Users & Tiers', icon: Users},
+                        {id: 'ota', label: 'OTA Updates', icon: CloudUpload},
                         {id: 'tools', label: 'Data & Config', icon: Sparkles},
                         {id: 'audit', label: 'Audit Log', icon: Check},
                       ] as const
@@ -333,7 +429,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => setTab(item.id)}
-                          className={`h-8 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          className={`h-8 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                             active
                               ? 'bg-[#FFB800] text-[#0A0A0C]'
                               : 'text-[#71717A] dark:text-white/60'
@@ -417,6 +513,169 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           ))
                         )}
                       </div>
+                    </div>
+                  )}
+
+                  {tab === 'ota' && (
+                    <div className="flex flex-col gap-4">
+                      {/* Live Status Strip */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4">
+                          <p className="text-[11px] font-semibold text-[#71717A]">This device build</p>
+                          <p className="font-display text-xl font-bold tabular-nums mt-1">
+                            v{CURRENT_APP_VERSION}
+                          </p>
+                          <p className="text-[11px] text-[#71717A] mt-0.5">
+                            {isNativeCapacitorApp() ? 'Android APK (OTA)' : 'Web / PWA'}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4">
+                          <p className="text-[11px] font-semibold text-[#71717A]">Live Vercel manifest</p>
+                          <p className="font-display text-xl font-bold tabular-nums mt-1">
+                            {liveManifest?.version ? `v${liveManifest.version}` : '—'}
+                          </p>
+                          <p className="text-[11px] text-[#71717A] mt-0.5">
+                            Native: v{liveManifest?.nativeVersion ?? '—'}
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4 flex flex-col justify-between gap-2">
+                          <p className="text-[11px] font-semibold text-[#71717A]">Device cache</p>
+                          <button
+                            type="button"
+                            onClick={() => void forceRefreshOtaBundle()}
+                            className="h-9 px-3.5 rounded-full bg-[#111113] dark:bg-white text-white dark:text-[#0A0A0C] text-[12px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <RefreshCw className="w-3.5 h-3.5" />
+                            Force reload latest
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Remote OTA Push Form (persisted to Supabase app_config.ota_config) */}
+                      <form
+                        onSubmit={handlePublishOta}
+                        className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-5 flex flex-col gap-4"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div>
+                            <h3 className="font-display text-[16px] font-bold">
+                              Remote OTA Update Control
+                            </h3>
+                            <p className="text-xs text-[#71717A] mt-0.5">
+                              Pushes live update prompts to all web &amp; APK users via Supabase.
+                            </p>
+                          </div>
+                          {otaMetaText && (
+                            <span className="text-[11px] font-medium text-[#71717A] tabular-nums">
+                              {otaMetaText}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="block">
+                            <span className="text-[11px] font-semibold text-[#71717A]">Target Web / OTA Version</span>
+                            <input
+                              type="text"
+                              value={otaVersion}
+                              onChange={(e) => setOtaVersion(e.target.value)}
+                              placeholder="1.2.0"
+                              className="mt-1 w-full h-10 px-4 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+                            />
+                          </label>
+                          <label className="block">
+                            <span className="text-[11px] font-semibold text-[#71717A]">Target Android APK Version</span>
+                            <input
+                              type="text"
+                              value={otaNativeVersion}
+                              onChange={(e) => setOtaNativeVersion(e.target.value)}
+                              placeholder="1.2.0"
+                              className="mt-1 w-full h-10 px-4 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+                            />
+                          </label>
+                        </div>
+
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-[#71717A]">APK Download / Release URL</span>
+                          <input
+                            type="url"
+                            value={otaReleaseUrl}
+                            onChange={(e) => setOtaReleaseUrl(e.target.value)}
+                            placeholder="https://github.com/dinesh4o/rune/releases/latest"
+                            className="mt-1 w-full h-10 px-4 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-sm focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+                          />
+                        </label>
+
+                        <label className="block">
+                          <span className="text-[11px] font-semibold text-[#71717A]">Release Notes</span>
+                          <input
+                            type="text"
+                            value={otaNotes}
+                            onChange={(e) => setOtaNotes(e.target.value)}
+                            placeholder="Bug fixes and performance improvements…"
+                            className="mt-1 w-full h-10 px-4 rounded-xl bg-black/[0.04] dark:bg-white/[0.07] text-sm focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+                          />
+                        </label>
+
+                        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otaEnabled}
+                            onClick={() => setOtaEnabled((v) => !v)}
+                            className="flex-1 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] flex items-center justify-between gap-3 text-left cursor-pointer"
+                          >
+                            <div>
+                              <p className="text-[13px] font-bold">OTA Banner Enabled</p>
+                              <p className="text-[11px] text-[#71717A]">Show update prompt to users</p>
+                            </div>
+                            <span
+                              className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
+                                otaEnabled ? 'bg-[#FFB800] justify-end' : 'bg-black/15 dark:bg-white/20 justify-start'
+                              }`}
+                            >
+                              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={otaForceUpdate}
+                            onClick={() => setOtaForceUpdate((v) => !v)}
+                            className="flex-1 px-4 py-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.05] flex items-center justify-between gap-3 text-left cursor-pointer"
+                          >
+                            <div>
+                              <p className="text-[13px] font-bold">Force Update</p>
+                              <p className="text-[11px] text-[#71717A]">Hide dismiss button on banner</p>
+                            </div>
+                            <span
+                              className={`w-10 h-6 rounded-full p-0.5 flex items-center transition-colors shrink-0 ${
+                                otaForceUpdate ? 'bg-rose-500 justify-end' : 'bg-black/15 dark:bg-white/20 justify-start'
+                              }`}
+                            >
+                              <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
+                            </span>
+                          </button>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 pt-1">
+                          <button
+                            type="submit"
+                            disabled={otaSaving}
+                            className="h-10 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+                          >
+                            {otaSaving ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <CloudUpload className="w-4 h-4" />
+                            )}
+                            Publish OTA config
+                          </button>
+                        </div>
+                      </form>
                     </div>
                   )}
 

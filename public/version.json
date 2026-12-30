@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "nativeVersion": "1.1.1",
+  "version": "1.2.0",
+  "nativeVersion": "1.2.0",
   "updatedAt": "2026-12-30",
-  "notes": "Reverted warm amber/orange palette & icon, fixed Family invite URL domain",
+  "notes": "Added Founder Admin OTA Update Controls, live Supabase OTA sync, and force-refresh cache control",
   "releaseUrl": "https://github.com/dinesh4o/rune/releases/latest"
 }
