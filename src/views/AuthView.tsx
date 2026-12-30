@@ -85,15 +85,23 @@ export const AuthView: React.FC<AuthViewProps> = ({
     setError('');
     setNotice('');
     setGoogleBusy(true);
-    const result = await signInWithGoogle();
-    if (!result.ok) {
+    try {
+      const result = await signInWithGoogle();
+      if (!result.ok) {
+        setGoogleBusy(false);
+        setError(result.error ?? 'Could not start Google sign-in.');
+        return;
+      }
+      if (result.externalBrowser) {
+        // Clear spinner gracefully so it never gets stuck if the user returns early
+        window.setTimeout(() => setGoogleBusy(false), 1500);
+        return;
+      }
+      // On web redirect, safety-clear after 8s if navigation was blocked
+      window.setTimeout(() => setGoogleBusy(false), 8000);
+    } catch {
       setGoogleBusy(false);
-      setError(result.error ?? 'Could not start Google sign-in.');
-      return;
-    }
-    if (result.externalBrowser) {
-      // Clear spinner gracefully in case the user cancels the browser sheet
-      window.setTimeout(() => setGoogleBusy(false), 2500);
+      setError('Could not start Google sign-in. Try again.');
     }
   };
 
@@ -212,7 +220,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#F7F7F5] dark:bg-[#07070A] text-[#111113] dark:text-white flex flex-col justify-between px-6 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))] relative overflow-x-clip">
+    <div className="min-h-dvh w-full bg-[#F7F7F5] dark:bg-[#07070A] text-[#111113] dark:text-white flex flex-col px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] relative overflow-y-auto overflow-x-clip">
       {/* Subtle top-horizon ambient amber glow */}
       <div
         aria-hidden="true"
@@ -243,8 +251,8 @@ export const AuthView: React.FC<AuthViewProps> = ({
           )}
         </header>
 
-        {/* Centered clean mobile auth stage — zero boxy card! */}
-        <div className="flex-1 flex flex-col justify-center py-6">
+        {/* Centered clean mobile auth stage — scrolls smoothly above soft keyboard */}
+        <div className="flex-1 flex flex-col justify-center py-4">
           <AnimatePresence mode="wait" initial={false}>
             {mode === 'verify' ? (
               <motion.div
@@ -289,7 +297,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 className="flex flex-col"
               >
                 {/* Official Rune app icon */}
-                <div className="flex flex-col items-center text-center mb-8">
+                <div className="flex flex-col items-center text-center mb-6">
                   <div className="w-[72px] h-[72px] rounded-[20px] overflow-hidden shadow-[0_14px_34px_rgba(255,184,0,0.24)] flex items-center justify-center">
                     <img
                       src="/logo/rune-app-icon.png"

@@ -185,22 +185,37 @@ export async function launchGoogleOAuth(options?: {
   if (native && typeof openExternal !== 'function') {
     return {
       ok: false,
-      error: 'Update to the latest Rune APK (v1.2.1+) to sign in with Google.',
+      error: 'Update to the latest Rune APK (v1.2.2) using the Get APK banner above to sign in with Google.',
     };
   }
 
-  const {data, error} = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: getOAuthRedirectUrl(),
-      scopes: options?.scopes,
-      skipBrowserRedirect: native,
-      queryParams: options?.queryParams ?? {
-        access_type: 'offline',
-        prompt: 'select_account',
+  let data: {url?: string | null} | null = null;
+  let error: {message: string} | null = null;
+  try {
+    const oauthCall = supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: getOAuthRedirectUrl(),
+        scopes: options?.scopes,
+        skipBrowserRedirect: native,
+        queryParams: options?.queryParams ?? {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
       },
-    },
-  });
+    });
+    const timeout = new Promise<never>((_, reject) =>
+      window.setTimeout(() => reject(new Error('Google sign-in timed out. Check your connection and try again.')), 6000),
+    );
+    const res = await Promise.race([oauthCall, timeout]);
+    data = res.data;
+    error = res.error;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not start Google sign-in.',
+    };
+  }
 
   if (error) {
     const msg = error.message.toLowerCase();

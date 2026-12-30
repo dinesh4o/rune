@@ -1,12 +1,14 @@
 package app.rune.tracker;
 
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.widget.Toast;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -26,7 +28,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Ensure content never renders behind the status bar, camera cutout/notch, or navigation bar
+        // Edge-to-edge safe insets with automatic double-IME guard so keyboards NEVER create a blank band
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         rootContainer = findViewById(android.R.id.content);
 
@@ -36,7 +38,18 @@ public class MainActivity extends BridgeActivity {
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
-                view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime()) || ime.bottom > 0;
+
+                // Some Android OEMs (e.g., OxygenOS/ColorOS) already resize the root view for adjustResize.
+                // Subtract any height already consumed by the OS so we never double-pad the keyboard height.
+                int[] loc = new int[2];
+                view.getLocationOnScreen(loc);
+                int rootHeight = view.getRootView() != null ? view.getRootView().getHeight() : 0;
+                int alreadyResizedBottom = rootHeight > 0 ? Math.max(0, rootHeight - (loc[1] + view.getHeight())) : 0;
+                int extraImeBottom = imeVisible ? Math.max(0, ime.bottom - alreadyResizedBottom) : 0;
+                int bottomPad = imeVisible ? extraImeBottom : bars.bottom;
+
+                view.setPadding(bars.left, bars.top, bars.right, bottomPad);
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(rootContainer);
@@ -45,9 +58,10 @@ public class MainActivity extends BridgeActivity {
         // Default to light theme system bars (dark icons on warm light #F7F7F5)
         applySystemBarTheme(false);
 
-        // Expose lightweight native bridge for system bar theme syncing and external OAuth flows
+        // Expose lightweight native bridge for system bar theming, version reporting, and external OAuth
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
+            webView.setBackgroundColor(Color.parseColor("#F7F7F5"));
             webView.addJavascriptInterface(new RuneNativeBridge(), "RuneNative");
         }
 
@@ -127,6 +141,9 @@ public class MainActivity extends BridgeActivity {
         if (rootContainer != null) {
             rootContainer.setBackgroundColor(bgColor);
         }
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setBackgroundColor(bgColor);
+        }
 
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -140,6 +157,16 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setSystemBarsTheme(boolean isDark) {
             runOnUiThread(() -> applySystemBarTheme(isDark));
+        }
+
+        @JavascriptInterface
+        public String getNativeVersion() {
+            try {
+                PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return info.versionName != null ? info.versionName : "0.0.0";
+            } catch (Exception e) {
+                return "0.0.0";
+            }
         }
 
         @JavascriptInterface
@@ -163,7 +190,7 @@ public class MainActivity extends BridgeActivity {
                         browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY);
                         startActivity(browserIntent);
                     } catch (Exception e) {
-                        // No browser installed
+                        Toast.makeText(MainActivity.this, "No browser app found to open link.", Toast.LENGTH_SHORT).show();
                     }
                 }
             });

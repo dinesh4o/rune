@@ -4,11 +4,11 @@ import {Download, RefreshCw, X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import {
   CURRENT_APP_VERSION,
-  CURRENT_NATIVE_VERSION,
   DEFAULT_RELEASE_URL,
   VERSION_ENDPOINT,
   compareVersions,
   forceRefreshOtaBundle,
+  getInstalledNativeVersion,
   isNativeCapacitorApp,
   type OtaConfig,
 } from '../utils/version';
@@ -36,7 +36,8 @@ export const UpdateBanner: React.FC = () => {
       }
 
       const isNative = isNativeCapacitorApp();
-      if (isNative && data.nativeVersion && compareVersions(data.nativeVersion, CURRENT_NATIVE_VERSION) > 0) {
+      const installedNative = isNative ? getInstalledNativeVersion() : '';
+      if (isNative && data.nativeVersion && compareVersions(data.nativeVersion, installedNative) > 0) {
         setRemote(data);
         setUpdateKind('native');
         if (data.forceUpdate) setDismissed(false);
@@ -114,7 +115,13 @@ export const UpdateBanner: React.FC = () => {
 
   const handleApply = () => {
     if (updateKind === 'native') {
-      window.open(remote?.releaseUrl || DEFAULT_RELEASE_URL, '_blank', 'noopener,noreferrer');
+      const targetUrl = remote?.releaseUrl || DEFAULT_RELEASE_URL;
+      const win = window as Window & {RuneNative?: {openAuthUrl?: (url: string) => void}};
+      if (typeof win.RuneNative?.openAuthUrl === 'function') {
+        win.RuneNative.openAuthUrl(targetUrl);
+        return;
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
       return;
     }
     void forceRefreshOtaBundle();

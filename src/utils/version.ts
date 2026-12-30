@@ -1,5 +1,5 @@
-export const CURRENT_APP_VERSION = '1.2.1';
-export const CURRENT_NATIVE_VERSION = '1.2.1';
+export const CURRENT_APP_VERSION = '1.2.2';
+export const CURRENT_NATIVE_VERSION = '1.2.2';
 export const VERSION_ENDPOINT = 'https://rune-expense-tracker.vercel.app/version.json';
 export const DEFAULT_RELEASE_URL = 'https://github.com/dinesh4o/rune/releases/latest';
 
@@ -28,8 +28,32 @@ export function compareVersions(a?: string, b?: string): number {
 
 export function isNativeCapacitorApp(): boolean {
   if (typeof window === 'undefined') return false;
-  const cap = (window as Window & {Capacitor?: {isNativePlatform?: () => boolean}}).Capacitor;
-  return Boolean(cap?.isNativePlatform?.());
+  const win = window as Window & {
+    Capacitor?: {isNativePlatform?: () => boolean};
+    RuneNative?: {getNativeVersion?: () => string; openAuthUrl?: (url: string) => void};
+  };
+  return Boolean(win.Capacitor?.isNativePlatform?.() || win.RuneNative?.getNativeVersion || win.RuneNative?.openAuthUrl);
+}
+
+/**
+ * Returns the TRUE installed Android APK versionName from native code.
+ * Any older APK installed before `getNativeVersion()` was added returns '0.0.0'
+ * so the OTA UpdateBanner reliably prompts those APKs to install the latest release.
+ */
+export function getInstalledNativeVersion(): string {
+  if (typeof window === 'undefined') return CURRENT_NATIVE_VERSION;
+  const win = window as Window & {
+    RuneNative?: {getNativeVersion?: () => string};
+  };
+  if (typeof win.RuneNative?.getNativeVersion === 'function') {
+    try {
+      const v = win.RuneNative.getNativeVersion();
+      if (v && v.trim()) return v.trim();
+    } catch {
+      // Fall through to '0.0.0'
+    }
+  }
+  return isNativeCapacitorApp() ? '0.0.0' : CURRENT_NATIVE_VERSION;
 }
 
 /** Force-clear Service Worker caches & reload the latest live Vercel bundle */
