@@ -63,7 +63,7 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
       whileTap={{scale: 0.985}}
       transition={{type: 'spring', stiffness: 480, damping: 32}}
       onClick={() => onSelect(transaction)}
-      className="w-full min-w-0 py-3.5 px-1 flex items-center gap-3.5 text-left rounded-2xl hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#37577A]"
+      className="w-full min-w-0 py-3.5 px-1 flex items-center gap-3.5 text-left rounded-2xl hover:bg-black/[0.03] dark:hover:bg-white/[0.04] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFB800]"
       aria-label={`Edit ${transaction.title}, ${formatCurrency(signedAmount, currency, {signed: true})}`}
     >
       {/* 46px Circular avatar container matching FamPay History */}

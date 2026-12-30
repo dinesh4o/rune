@@ -6,7 +6,7 @@ interface SplashScreenProps {
 }
 
 /**
- * Clean whole-icon splash screen (no slicing) using the slate-blue Rune wallet icon.
+ * Clean whole-icon splash screen (no slicing) using the warm orange Rune wallet icon.
  */
 export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
   const [exiting, setExiting] = useState(false);
@@ -22,12 +22,12 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F5F8FC] dark:bg-[#07070A] text-[#111113] dark:text-white transition-all duration-300 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#F7F7F5] dark:bg-[#07070A] text-[#111113] dark:text-white transition-all duration-300 ease-out ${
         exiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
       aria-label="Loading rune"
     >
-      {/* Subtle slate-blue ambient halo */}
+      {/* Subtle warm amber ambient halo */}
       <motion.div
         aria-hidden="true"
         initial={{opacity: 0, scale: 0.72}}
@@ -36,7 +36,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
         className="pointer-events-none absolute w-[320px] h-[320px] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(79,114,150,0.32) 0%, rgba(55,87,122,0.12) 48%, transparent 74%)',
+            'radial-gradient(circle, rgba(255,184,0,0.32) 0%, rgba(255,184,0,0.12) 48%, transparent 74%)',
           filter: 'blur(30px)',
         }}
       />
@@ -47,7 +47,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
           initial={{scale: 0.74, opacity: 0, y: 12}}
           animate={{scale: 1, opacity: 1, y: 0}}
           transition={{type: 'spring', stiffness: 280, damping: 22}}
-          className="relative w-[108px] h-[108px] rounded-[27px] overflow-hidden shadow-[0_22px_50px_rgba(36,60,90,0.26)] dark:shadow-[0_24px_60px_rgba(79,114,150,0.34)]"
+          className="relative w-[108px] h-[108px] rounded-[27px] overflow-hidden shadow-[0_22px_50px_rgba(234,88,12,0.26)] dark:shadow-[0_24px_60px_rgba(255,184,0,0.34)]"
         >
           <img
             src="/logo/rune-app-icon.png"
@@ -75,7 +75,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
           transition={{delay: 0.18, duration: 0.38, ease: [0.16, 1, 0.3, 1]}}
           className="mt-4 font-display text-[38px] font-bold tracking-[-0.045em] leading-none text-[#111113] dark:text-white"
         >
-          rune<span className="text-[#4F7296] dark:text-[#8FB4D9]">.</span>
+          rune<span className="text-[#FFB800] dark:text-[#FFB800]">.</span>
         </motion.span>
 
         {/* Minimal hairline progress sweep */}
@@ -85,7 +85,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({onComplete}) => {
             animate={{x: '0%'}}
             transition={{duration: 1.0, ease: [0.22, 1, 0.36, 1]}}
             className="w-full h-full rounded-full"
-            style={{background: 'linear-gradient(90deg, #4F7296 0%, #243C5A 100%)'}}
+            style={{background: 'linear-gradient(90deg, #FFB800 0%, #E5A600 100%)'}}
           />
         </div>
       </div>

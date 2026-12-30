@@ -150,7 +150,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
           ) : (
-            <span className="w-8 h-8 rounded-full bg-[#EBF1F6] dark:bg-[#162333] text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-full bg-[#FFF6D6] dark:bg-[#2A220A] text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center shrink-0">
               <Wallet className="w-4 h-4" />
             </span>
           )}
@@ -166,7 +166,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   animate={{scaleX: i + 1 <= step ? 1 : 0}}
                   transition={{duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
                   style={{transformOrigin: 'left'}}
-                  className="w-full h-full bg-[#37577A]"
+                  className="w-full h-full bg-[#FFB800]"
                 />
               </div>
             ))}
@@ -219,13 +219,13 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                         }}
                         className={`p-3.5 rounded-[20px] border text-left transition-all cursor-pointer flex flex-col gap-2 ${
                           active
-                            ? 'bg-[#EBF1F6] dark:bg-[#162333] border-[#37577A] text-[#111113] dark:text-white'
+                            ? 'bg-[#FFF6D6] dark:bg-[#2A220A] border-[#FFB800] text-[#111113] dark:text-white'
                             : 'bg-black/[0.03] dark:bg-white/[0.04] border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.14]'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <Icon className={`w-5 h-5 ${active ? 'text-[#2B4666] dark:text-[#8FB4D9]' : 'text-[#71717A]'}`} />
-                          {active && <Check className="w-4 h-4 text-[#2B4666] dark:text-[#8FB4D9]" strokeWidth={2.8} />}
+                          <Icon className={`w-5 h-5 ${active ? 'text-[#B45309] dark:text-[#FFB800]' : 'text-[#71717A]'}`} />
+                          {active && <Check className="w-4 h-4 text-[#B45309] dark:text-[#FFB800]" strokeWidth={2.8} />}
                         </div>
                         <div>
                           <p className="text-[13px] font-bold">{item.title}</p>
@@ -251,7 +251,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     placeholder={kind === 'Cash' ? 'Pocket Cash' : 'HDFC Millennia, Chase Sapphire…'}
                     aria-label="Account name"
                     autoFocus
-                    className="w-full h-12 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#37577A] text-[15px] focus:outline-none"
+                    className="w-full h-12 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#FFB800] text-[15px] focus:outline-none"
                   />
 
                   {kind !== 'Cash' && (
@@ -266,7 +266,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                               onClick={() => setNetwork(net)}
                               className={`h-9 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                 network === net
-                                  ? 'bg-[#111113] text-white dark:bg-[#4F7296] dark:text-white'
+                                  ? 'bg-[#111113] text-white dark:bg-[#FFB800] dark:text-[#0A0A0C]'
                                   : 'text-[#71717A]'
                               }`}
                             >
@@ -285,7 +285,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                           value={last4}
                           onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
                           placeholder="4821"
-                          className="w-full h-11 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#37577A] text-[15px] tabular-nums focus:outline-none"
+                          className="w-full h-11 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#FFB800] text-[15px] tabular-nums focus:outline-none"
                         />
                       </div>
                     </div>
@@ -321,7 +321,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       value={monthlyLimit}
                       onChange={(e) => setMonthlyLimit(e.target.value)}
                       placeholder={`e.g. ${currency === 'INR' ? '25000' : '2000'}`}
-                      className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#37577A] text-sm tabular-nums focus:outline-none"
+                      className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#FFB800] text-sm tabular-nums focus:outline-none"
                     />
                   </label>
                 </>
@@ -340,7 +340,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                       >
                         <span
                           className={`w-full aspect-[1.45/1] rounded-xl border border-white/15 inline-flex items-center justify-center transition-transform ${
-                            active ? 'ring-2 ring-[#37577A] ring-offset-2 ring-offset-white dark:ring-offset-[#0D0D12] scale-105' : ''
+                            active ? 'ring-2 ring-[#FFB800] ring-offset-2 ring-offset-white dark:ring-offset-[#0D0D12] scale-105' : ''
                           }`}
                           style={{background: t.bg}}
                         >
@@ -368,7 +368,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           type="button"
           whileTap={{scale: 0.97}}
           onClick={handleNext}
-          className="w-full h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold cursor-pointer transition-colors"
+          className="w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-colors"
         >
           {step === TOTAL_STEPS ? 'Add card' : 'Continue'}
         </motion.button>

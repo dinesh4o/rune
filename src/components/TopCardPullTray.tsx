@@ -41,7 +41,7 @@ const GLOSSY_CARD_STYLES: Record<
   },
   peach: {
     base: 'linear-gradient(135deg, #4A3312 0%, #261B0B 48%, #0E0A05 100%)',
-    glow: 'rgba(79, 114, 150, 0.38)',
+    glow: 'rgba(255, 184, 0, 0.38)',
     chipGold: true,
   },
   sage: {
@@ -407,7 +407,7 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
                     onClose();
                     onAddCard();
                   }}
-                  className="mt-4 h-10 px-6 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[13px] font-bold cursor-pointer active:scale-95 transition-transform"
+                  className="mt-4 h-10 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[13px] font-bold cursor-pointer active:scale-95 transition-transform"
                 >
                   + Add card
                 </button>

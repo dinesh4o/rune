@@ -809,7 +809,7 @@ export default function App() {
             onClick={() => setMenuOpen(true)}
             aria-label="Open account menu"
             title={state.profile.name || 'Account'}
-            className="w-10 h-10 rounded-full bg-white dark:bg-[#141A24] border border-black/[0.08] dark:border-white/[0.12] text-[#2B4666] dark:text-[#8FB4D9] text-xs font-bold inline-flex items-center justify-center shadow-[0_6px_20px_rgba(20,36,58,0.1)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+            className="w-10 h-10 rounded-full bg-white dark:bg-[#14141A] border border-black/[0.08] dark:border-white/[0.12] text-[#B45309] dark:text-[#FFB800] text-xs font-bold inline-flex items-center justify-center shadow-[0_6px_20px_rgba(0,0,0,0.1)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
           >
             {profileInitials || 'R'}
           </button>
@@ -817,7 +817,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 lg:pr-20 pt-3 lg:pt-9 pb-[74px] lg:pb-12 overflow-x-clip">
           {!isOnline && (
-            <div className="mb-4 rounded-2xl bg-[#EBF1F6] dark:bg-[#162333] text-[#92400E] dark:text-[#8FB4D9] px-4 py-2.5 text-xs font-medium inline-flex items-center gap-2">
+            <div className="mb-4 rounded-2xl bg-[#FFF6D6] dark:bg-[#2A220A] text-[#92400E] dark:text-[#FFB800] px-4 py-2.5 text-xs font-medium inline-flex items-center gap-2">
               <WifiOff className="w-3.5 h-3.5 shrink-0" />
               Offline mode — changes are saved locally on this device.
             </div>

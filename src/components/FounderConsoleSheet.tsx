@@ -236,12 +236,12 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={{opacity: 0, scale: 0.96, y: 12}}
             transition={{type: 'spring', stiffness: 360, damping: 32}}
-            className="relative z-10 w-full max-w-[820px] max-h-[88dvh] rounded-[28px] bg-[#F5F8FC] dark:bg-[#0B0F17] text-[#111113] dark:text-white border border-black/[0.08] dark:border-white/[0.12] shadow-[0_32px_100px_rgba(0,0,0,0.45)] flex flex-col overflow-hidden"
+            className="relative z-10 w-full max-w-[820px] max-h-[88dvh] rounded-[28px] bg-[#F7F7F5] dark:bg-[#0B0B0F] text-[#111113] dark:text-white border border-black/[0.08] dark:border-white/[0.12] shadow-[0_32px_100px_rgba(0,0,0,0.45)] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <header className="px-6 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-[#37577A] text-white inline-flex items-center justify-center">
+                <span className="w-9 h-9 rounded-xl bg-[#FFB800] text-[#0A0A0C] inline-flex items-center justify-center">
                   <Shield className="w-4 h-4" />
                 </span>
                 <div>
@@ -278,11 +278,11 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
             <div className="flex-1 min-h-0 overflow-y-auto p-6">
               {checkingAuth ? (
                 <div className="py-16 flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 animate-spin text-[#4F7296]" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[#FFB800]" />
                 </div>
               ) : !isAuthorized ? (
                 <div className="py-12 max-w-[380px] mx-auto flex flex-col items-center text-center gap-4">
-                  <span className="w-14 h-14 rounded-2xl bg-[#EBF1F6] dark:bg-[#162333] text-[#37577A] dark:text-[#8FB4D9] inline-flex items-center justify-center">
+                  <span className="w-14 h-14 rounded-2xl bg-[#FFF6D6] dark:bg-[#2A220A] text-[#FFB800] dark:text-[#FFB800] inline-flex items-center justify-center">
                     <Crown className="w-7 h-7" />
                   </span>
                   <h3 className="font-display text-2xl font-bold">Founder sign-in required</h3>
@@ -292,7 +292,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                   <button
                     type="button"
                     onClick={() => void signInWithGoogle()}
-                    className="w-full h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-sm font-bold cursor-pointer transition-colors"
+                    className="w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-sm font-bold cursor-pointer transition-colors"
                   >
                     Verify with Google OAuth
                   </button>
@@ -309,7 +309,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                     ].map((kpi) => (
                       <div
                         key={kpi.label}
-                        className="rounded-2xl bg-white dark:bg-[#121824] border border-black/[0.05] dark:border-white/[0.07] p-4"
+                        className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4"
                       >
                         <p className="text-[11px] font-semibold text-[#71717A]">{kpi.label}</p>
                         <p className="font-display text-2xl font-bold tabular-nums mt-1">{kpi.value}</p>
@@ -335,7 +335,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           onClick={() => setTab(item.id)}
                           className={`h-8 px-4 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                             active
-                              ? 'bg-[#37577A] text-white'
+                              ? 'bg-[#FFB800] text-[#0A0A0C]'
                               : 'text-[#71717A] dark:text-white/60'
                           }`}
                         >
@@ -361,7 +361,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                           placeholder="Search user by name or email…"
-                          className="w-full h-10 pl-10 pr-4 rounded-full bg-white dark:bg-[#121824] border border-black/[0.06] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#37577A]"
+                          className="w-full h-10 pl-10 pr-4 rounded-full bg-white dark:bg-[#14141A] border border-black/[0.06] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
                         />
                       </div>
 
@@ -374,7 +374,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           filtered.map((u) => (
                             <div
                               key={u.id}
-                              className="rounded-2xl bg-white dark:bg-[#121824] border border-black/[0.05] dark:border-white/[0.07] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                              className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
                                 <p className="text-sm font-bold truncate">{u.name}</p>
@@ -396,7 +396,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                                       onClick={() => void handleUpdateTier(u, tier)}
                                       className={`h-7 px-3 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
                                         active
-                                          ? 'bg-[#37577A] text-white'
+                                          ? 'bg-[#FFB800] text-[#0A0A0C]'
                                           : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#71717A]'
                                       }`}
                                     >
@@ -423,7 +423,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                   {tab === 'tools' && (
                     <div className="flex flex-col gap-4">
                       {/* Founder quick self-tier switcher */}
-                      <section className="rounded-2xl bg-white dark:bg-[#121824] border border-black/[0.05] dark:border-white/[0.07] p-4 flex items-center justify-between gap-3 flex-wrap">
+                      <section className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4 flex items-center justify-between gap-3 flex-wrap">
                         <div>
                           <p className="text-sm font-bold">Your active founder tier</p>
                           <p className="text-xs text-[#71717A]">Instantly test any tier on your account</p>
@@ -436,7 +436,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                               onClick={() => onChangeLocalPlan(tier)}
                               className={`h-8 px-3.5 rounded-full text-xs font-bold cursor-pointer ${
                                 currentPlan === tier
-                                  ? 'bg-[#37577A] text-white'
+                                  ? 'bg-[#FFB800] text-[#0A0A0C]'
                                   : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#71717A]'
                               }`}
                             >
@@ -447,7 +447,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                       </section>
 
                       {/* Global announcement banner */}
-                      <section className="rounded-2xl bg-white dark:bg-[#121824] border border-black/[0.05] dark:border-white/[0.07] p-4 flex flex-col gap-2.5">
+                      <section className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] p-4 flex flex-col gap-2.5">
                         <p className="text-sm font-bold">Global app announcement</p>
                         <div className="flex gap-2">
                           <input
@@ -460,7 +460,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                           <button
                             type="button"
                             onClick={() => void handleSaveAnnouncement()}
-                            className="h-10 px-5 rounded-full bg-[#37577A] text-white text-xs font-bold cursor-pointer"
+                            className="h-10 px-5 rounded-full bg-[#FFB800] text-[#0A0A0C] text-xs font-bold cursor-pointer"
                           >
                             Save
                           </button>
@@ -497,7 +497,7 @@ export const FounderConsoleSheet: React.FC<FounderConsoleSheetProps> = ({
                         audit.map((entry) => (
                           <div
                             key={entry.id}
-                            className="rounded-2xl bg-white dark:bg-[#121824] border border-black/[0.05] dark:border-white/[0.07] px-4 py-3 text-xs"
+                            className="rounded-2xl bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] px-4 py-3 text-xs"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold">{entry.action}</span>

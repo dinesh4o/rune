@@ -164,12 +164,12 @@ export const PlansView: React.FC<PlansViewProps> = ({
                     <motion.span
                       layoutId="rune-pricing-billing"
                       transition={{type: 'spring', stiffness: 460, damping: 32}}
-                      className="absolute inset-0 rounded-full bg-[#F4F4F0] dark:bg-[#4F7296]"
+                      className="absolute inset-0 rounded-full bg-[#F4F4F0] dark:bg-[#FFB800]"
                     />
                   )}
                   <span className="relative z-10 capitalize">{period}</span>
                   {period === 'yearly' && (
-                    <span className="relative z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#2563EB]/12 text-[#2563EB] dark:bg-[#0A0A0C]/15 dark:text-[#0A0A0C]">
+                    <span className="relative z-10 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#FFF6D6] text-[#B45309] dark:bg-[#0A0A0C]/15 dark:text-[#0A0A0C]">
                       Save 20%
                     </span>
                   )}
@@ -204,16 +204,16 @@ export const PlansView: React.FC<PlansViewProps> = ({
             </p>
           </div>
 
-          {/* Individual Header — Highlighted Blue-Slate Gradient Card */}
+          {/* Individual Header — Obsidian & Amber Featured Card */}
           <div
-            className="px-6 pt-5 pb-6 rounded-t-[24px] text-white flex flex-col shadow-[0_-10px_40px_rgba(30,58,95,0.22)]"
+            className="px-6 pt-5 pb-6 rounded-t-[24px] text-white flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.22)]"
             style={{
-              background: 'linear-gradient(180deg, #4F7296 0%, #37577A 100%)',
+              background: 'linear-gradient(180deg, #18181F 0%, #131318 100%)',
             }}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-bold">Individual</span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/18 text-white">
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFB800] text-[#0A0A0C]">
                 Popular
               </span>
             </div>
@@ -281,7 +281,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
                 <div
                   className="px-6 py-3.5 flex items-center"
                   style={{
-                    background: 'linear-gradient(180deg, #325072 0%, #243C5A 100%)',
+                    background: 'linear-gradient(180deg, #121217 0%, #0F0F14 100%)',
                   }}
                 >
                   {renderCell(row.pro, true)}
@@ -310,9 +310,9 @@ export const PlansView: React.FC<PlansViewProps> = ({
             </button>
           </div>
           <div
-            className="px-6 pt-6 pb-6 rounded-b-[24px] shadow-[0_24px_50px_rgba(20,40,68,0.28)]"
+            className="px-6 pt-6 pb-6 rounded-b-[24px] shadow-[0_24px_50px_rgba(0,0,0,0.28)]"
             style={{
-              background: 'linear-gradient(180deg, #213752 0%, #14243A 100%)',
+              background: 'linear-gradient(180deg, #0E0E13 0%, #09090C 100%)',
             }}
           >
             <button
@@ -321,7 +321,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
               className={`h-10 px-5 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                 currentPlan === 'pro'
                   ? 'bg-white/20 text-white'
-                  : 'bg-white text-[#111113] hover:bg-white/92'
+                  : 'bg-[#FFB800] text-[#0A0A0C] hover:bg-[#FFC426]'
               }`}
             >
               <span>{currentPlan === 'pro' ? 'Current plan' : 'Choose Individual'}</span>
@@ -334,7 +334,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
               onClick={() => onSelectPlan('family')}
               className={`h-10 px-5 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                 currentPlan === 'family'
-                  ? 'bg-[#37577A]/20 text-[#2B4666] dark:text-[#8FB4D9]'
+                  ? 'bg-[#FFB800]/20 text-[#B45309] dark:text-[#FFB800]'
                   : 'bg-[#111113] dark:bg-white text-white dark:text-[#0A0A0C] hover:opacity-90'
               }`}
             >
@@ -345,7 +345,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenFamily}
-                className="text-[12px] font-semibold text-[#2B4666] dark:text-[#8FB4D9] hover:underline cursor-pointer"
+                className="text-[12px] font-semibold text-[#B45309] dark:text-[#FFB800] hover:underline cursor-pointer"
               >
                 Manage family seats →
               </button>
@@ -356,16 +356,16 @@ export const PlansView: React.FC<PlansViewProps> = ({
 
       {/* ── MOBILE: Matching Stacked Layout (Free strip + 2 Paid Choices) ── */}
       <div className="lg:hidden flex flex-col gap-4">
-        {/* Highlighted Individual Paid Card (exact gradient look from reference!) */}
+        {/* Highlighted Individual Paid Card — Obsidian & Amber */}
         <section
-          className="rounded-[26px] p-6 text-white shadow-[0_20px_50px_rgba(20,40,68,0.28)]"
+          className="rounded-[26px] p-6 text-white shadow-[0_20px_50px_rgba(0,0,0,0.28)]"
           style={{
-            background: 'linear-gradient(165deg, #4F7296 0%, #2B4666 52%, #14243A 100%)',
+            background: 'linear-gradient(165deg, #18181F 0%, #111116 55%, #09090C 100%)',
           }}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-bold">Individual</span>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/18">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFB800] text-[#0A0A0C]">
               Popular
             </span>
           </div>
@@ -391,7 +391,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectPlan('pro')}
-            className="mt-5 w-full h-11 rounded-full bg-white text-[#111113] text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            className="mt-5 w-full h-11 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{currentPlan === 'pro' ? 'Current plan' : 'Choose Individual'}</span>
             {currentPlan !== 'pro' && <ArrowRight className="w-4 h-4" />}
@@ -402,7 +402,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
         <section className="rounded-[26px] p-6 bg-white dark:bg-[#111116] border border-black/[0.08] dark:border-white/[0.09]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-bold text-[#111113] dark:text-white">Family</span>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F6] text-[#2B4666] dark:bg-[#162333] dark:text-[#8FB4D9]">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF6D6] text-[#B45309] dark:bg-[#2A220A] dark:text-[#FFB800]">
               {INCLUDED_FAMILY_SEATS} seats incl.
             </span>
           </div>

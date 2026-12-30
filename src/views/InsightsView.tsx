@@ -177,17 +177,17 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
   const waveBackColor = previewOver
     ? 'rgba(244, 63, 94, 0.24)'
     : previewTight
-    ? 'rgba(79, 114, 150, 0.26)'
+    ? 'rgba(255, 184, 0, 0.26)'
     : 'rgba(16, 185, 129, 0.22)';
   const waveFrontColor = previewOver
     ? 'rgba(244, 63, 94, 0.4)'
     : previewTight
-    ? 'rgba(79, 114, 150, 0.42)'
+    ? 'rgba(255, 184, 0, 0.42)'
     : 'rgba(20, 184, 166, 0.34)';
   const waveBodyClass = previewOver
     ? 'from-rose-500/45 via-rose-500/32 to-rose-500/20'
     : previewTight
-    ? 'from-[#37577A]/45 via-[#37577A]/30 to-[#37577A]/18'
+    ? 'from-[#FFB800]/45 via-[#FFB800]/30 to-[#FFB800]/18'
     : 'from-teal-500/40 via-emerald-500/28 to-cyan-500/16';
   const bubbleColorClass = previewOver
     ? 'bg-rose-200/60 dark:bg-rose-300/40'
@@ -288,8 +288,8 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                 overBudget
                   ? 'bg-rose-500'
                   : tightBudget
-                  ? 'bg-[#37577A]'
-                  : 'bg-[#111113] dark:bg-[#4F7296]'
+                  ? 'bg-[#FFB800]'
+                  : 'bg-[#111113] dark:bg-[#FFB800]'
               }`}
             />
             {monthPacePct !== null && (
@@ -383,7 +383,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                       layoutId="stats-trend-pill"
                       transition={{type: 'spring', stiffness: 460, damping: 32}}
                       className={`absolute inset-0 rounded-full ${
-                        opt.id === 'income' ? 'bg-[#34D399]' : 'bg-[#37577A]'
+                        opt.id === 'income' ? 'bg-[#34D399]' : 'bg-[#FFB800]'
                       }`}
                     />
                   )}
@@ -418,7 +418,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                       selected
                         ? trendMetric === 'income'
                           ? 'bg-[#22C55E] dark:bg-[#34D399]'
-                          : 'bg-[#111113] dark:bg-[#4F7296]'
+                          : 'bg-[#111113] dark:bg-[#FFB800]'
                         : 'bg-black/[0.08] dark:bg-white/[0.1] group-hover:bg-black/[0.14] dark:group-hover:bg-white/[0.16]'
                     }`}
                   />
@@ -492,7 +492,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                           over
                             ? 'bg-rose-500'
                             : tight
-                            ? 'bg-[#37577A]'
+                            ? 'bg-[#FFB800]'
                             : 'bg-[#111113]/75 dark:bg-white/65'
                         }`}
                       />
@@ -629,7 +629,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                   previewOver
                     ? 'bg-rose-500/18 text-rose-700 dark:text-rose-300'
                     : previewTight
-                    ? 'bg-[#37577A]/26 text-[#92400E] dark:text-[#FCD34D]'
+                    ? 'bg-[#FFB800]/26 text-[#92400E] dark:text-[#FCD34D]'
                     : 'bg-white/70 dark:bg-black/30 text-[#111113] dark:text-white/95'
                 }`}
               >
@@ -648,7 +648,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                   animate={{width: `${Math.max(0, sliderPct)}%`}}
                   transition={{type: 'spring', stiffness: 420, damping: 36}}
                   className={`absolute inset-y-1.5 left-1.5 rounded-full pointer-events-none ${
-                    previewOver ? 'bg-rose-500' : 'bg-[#37577A]'
+                    previewOver ? 'bg-rose-500' : 'bg-[#FFB800]'
                   }`}
                   style={{maxWidth: 'calc(100% - 12px)'}}
                 />
@@ -728,7 +728,7 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
                 type="button"
                 whileTap={{scale: 0.96}}
                 onClick={handleSaveSheet}
-                className="w-full h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold cursor-pointer transition-colors"
+                className="w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-colors"
               >
                 Save budget
               </motion.button>

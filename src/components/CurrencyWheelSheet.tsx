@@ -39,7 +39,7 @@ interface CurrencyWheelSheetProps {
 
 /**
  * Semicircular momentum-driven currency wheel inside a draggable bottom sheet.
- * Synced cleanly with Rune's Light/Dark theme & Electric Amber (#37577A) accent.
+ * Synced cleanly with Rune's Light/Dark theme & Electric Amber (#FFB800) accent.
  */
 export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
   open,
@@ -273,7 +273,7 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search currency, code, or symbol…"
                   aria-label="Search currency"
-                  className="w-full h-10 pl-10 pr-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[13px] text-[#111113] dark:text-white placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#37577A]"
+                  className="w-full h-10 pl-10 pr-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[13px] text-[#111113] dark:text-white placeholder:text-[#71717A] focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
                 />
                 {query && (
                   <button
@@ -308,8 +308,8 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                         }}
                         className={`w-full px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
                           isCurrent
-                            ? 'bg-[#EBF1F6] dark:bg-[#162333] border border-[#37577A]/60'
-                            : 'bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] hover:border-[#37577A]/40'
+                            ? 'bg-[#FFF6D6] dark:bg-[#2A220A] border border-[#FFB800]/60'
+                            : 'bg-white dark:bg-[#14141A] border border-black/[0.05] dark:border-white/[0.07] hover:border-[#FFB800]/40'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -321,7 +321,7 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                             <p className="text-[11px] text-[#71717A]">{opt.code}</p>
                           </div>
                         </div>
-                        {isCurrent && <Check className="w-4 h-4 text-[#2B4666] dark:text-[#8FB4D9] shrink-0" />}
+                        {isCurrent && <Check className="w-4 h-4 text-[#B45309] dark:text-[#FFB800] shrink-0" />}
                       </button>
                     );
                   })
@@ -367,7 +367,7 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                 />
 
                 {/* Fixed amber selection dot */}
-                <circle cx="140" cy="160" r="3.5" fill="#37577A" />
+                <circle cx="140" cy="160" r="3.5" fill="#FFB800" />
 
                 {visibleItems.map((index) => {
                   const distance = index - position;
@@ -403,7 +403,7 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                         style={{letterSpacing: '-0.02em'}}
                       >
                         {currency.name}{' '}
-                        <tspan fill={emphasis > 0.5 ? '#37577A' : 'currentColor'}>
+                        <tspan fill={emphasis > 0.5 ? '#FFB800' : 'currentColor'}>
                           {currency.symbol}
                         </tspan>
                       </text>
@@ -424,7 +424,7 @@ export const CurrencyWheelSheet: React.FC<CurrencyWheelSheetProps> = ({
                 type="button"
                 whileTap={{scale: 0.97}}
                 onClick={handleConfirm}
-                className="w-full h-[54px] rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer"
+                className="w-full h-[54px] rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold tracking-[-0.01em] transition-colors cursor-pointer"
               >
                 Continue
               </motion.button>

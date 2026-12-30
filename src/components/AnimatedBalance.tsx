@@ -166,7 +166,7 @@ export const AnimatedBalance: React.FC<AnimatedBalanceProps> = ({
         className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-18 z-30"
         style={{
           background:
-            'linear-gradient(90deg, transparent 0%, rgba(79, 114, 150, 0.28) 50%, transparent 100%)',
+            'linear-gradient(90deg, transparent 0%, rgba(255, 184, 0, 0.28) 50%, transparent 100%)',
           filter: 'blur(8px)',
         }}
       />

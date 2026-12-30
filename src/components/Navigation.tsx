@@ -169,7 +169,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           onClick={() => onTabChange('home')}
           className="flex items-center gap-2.5 px-1.5 py-1 rounded-2xl text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
-          <span className="w-9 h-9 rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(55,87,122,0.2)]">
+          <span className="w-9 h-9 rounded-[11px] overflow-hidden inline-flex items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(255,184,0,0.2)]">
             <img
               src="/logo/rune-app-icon.png"
               alt="rune"
@@ -178,7 +178,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             />
           </span>
           <span className="font-display text-[21px] font-bold tracking-[-0.04em] text-[#111113] dark:text-[#FAFAFA]">
-            rune<span className="text-[#4F7296]">.</span>
+            rune<span className="text-[#FFB800]">.</span>
           </span>
         </button>
       </div>
@@ -187,7 +187,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
       <button
         type="button"
         onClick={onQuickAdd}
-        className="w-full h-11 mb-5 px-4 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(79,114,150,0.24)] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+        className="w-full h-11 mb-5 px-4 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(255,184,0,0.24)] active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
       >
         <Plus className="w-4 h-4" strokeWidth={2.5} />
         Add expense
@@ -222,7 +222,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           onClick={() => onTabChange('refer')}
           className={`w-full h-9 px-3.5 rounded-full flex items-center gap-2.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
             activeTab === 'refer'
-              ? 'bg-[#EBF1F6] dark:bg-[#162333] text-[#2B4666] dark:text-[#8FB4D9] font-semibold'
+              ? 'bg-[#FFF6D6] dark:bg-[#2A220A] text-[#B45309] dark:text-[#FFB800] font-semibold'
               : 'text-[#6E6E77] dark:text-[#9E9EA7] hover:bg-[#F4F4F0] dark:hover:bg-[#1A1A1F] hover:text-[#18181B] dark:hover:text-[#FAFAFA]'
           }`}
         >
@@ -234,7 +234,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           <button
             type="button"
             onClick={onInstall}
-            className="w-full h-9 px-3.5 rounded-full flex items-center gap-2.5 text-xs font-medium text-[#2B4666] dark:text-[#8FB4D9] hover:bg-[#EBF1F6] dark:hover:bg-[#2A220A] transition-colors whitespace-nowrap cursor-pointer"
+            className="w-full h-9 px-3.5 rounded-full flex items-center gap-2.5 text-xs font-medium text-[#B45309] dark:text-[#FFB800] hover:bg-[#FFF6D6] dark:hover:bg-[#2A220A] transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Install app</span>
@@ -327,14 +327,14 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
                   <motion.span
                     layoutId="mobile-nav-pill"
                     transition={{type: 'spring', stiffness: 460, damping: 34}}
-                    className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#4F7296]/16"
+                    className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#FFB800]/16"
                   />
                 )}
                 <Icon
                   active={active}
                   className={`relative z-10 w-[20px] h-[20px] transition-colors ${
                     active
-                      ? 'text-[#111113] dark:text-[#8FB4D9]'
+                      ? 'text-[#111113] dark:text-[#FFB800]'
                       : 'text-[#8E8E98] dark:text-[#6C6C77]'
                   }`}
                 />
@@ -342,7 +342,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               <span
                 className={`text-[10px] leading-none tracking-[-0.01em] transition-colors ${
                   active
-                    ? 'font-bold text-[#111113] dark:text-[#8FB4D9]'
+                    ? 'font-bold text-[#111113] dark:text-[#FFB800]'
                     : 'font-medium text-[#8E8E98] dark:text-[#6C6C77]'
                 }`}
               >
@@ -360,7 +360,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
             transition={{type: 'spring', stiffness: 520, damping: 26}}
             onClick={onQuickAdd}
             aria-label="Add expense"
-            className="w-[46px] h-[42px] rounded-[15px] bg-[#111113] dark:bg-[#4F7296] text-[#37577A] dark:text-[#0A0A0C] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.16)] dark:shadow-[0_6px_20px_rgba(79,114,150,0.24)] cursor-pointer"
+            className="w-[46px] h-[42px] rounded-[15px] bg-[#111113] dark:bg-[#FFB800] text-[#FFB800] dark:text-[#0A0A0C] flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.16)] dark:shadow-[0_6px_20px_rgba(255,184,0,0.24)] cursor-pointer"
           >
             <Plus className="w-[22px] h-[22px]" strokeWidth={2.5} />
           </motion.button>
@@ -379,14 +379,14 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               <motion.span
                 layoutId="mobile-nav-pill"
                 transition={{type: 'spring', stiffness: 460, damping: 34}}
-                className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#4F7296]/16"
+                className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#FFB800]/16"
               />
             )}
             <TrendsNavIcon
               active={!profileMenuOpen && activeTab === 'insights'}
               className={`relative z-10 w-[20px] h-[20px] transition-colors ${
                 !profileMenuOpen && activeTab === 'insights'
-                  ? 'text-[#111113] dark:text-[#8FB4D9]'
+                  ? 'text-[#111113] dark:text-[#FFB800]'
                   : 'text-[#8E8E98] dark:text-[#6C6C77]'
               }`}
             />
@@ -394,7 +394,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
           <span
             className={`text-[10px] leading-none tracking-[-0.01em] transition-colors ${
               !profileMenuOpen && activeTab === 'insights'
-                ? 'font-bold text-[#111113] dark:text-[#8FB4D9]'
+                ? 'font-bold text-[#111113] dark:text-[#FFB800]'
                 : 'font-medium text-[#8E8E98] dark:text-[#6C6C77]'
             }`}
           >
@@ -414,14 +414,14 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
               <motion.span
                 layoutId="mobile-nav-pill"
                 transition={{type: 'spring', stiffness: 460, damping: 34}}
-                className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#4F7296]/16"
+                className="absolute inset-0 rounded-full bg-black/[0.065] dark:bg-[#FFB800]/16"
               />
             )}
             <YouNavIcon
               active={isYouActive}
               className={`relative z-10 w-[20px] h-[20px] transition-colors ${
                 isYouActive
-                  ? 'text-[#111113] dark:text-[#8FB4D9]'
+                  ? 'text-[#111113] dark:text-[#FFB800]'
                   : 'text-[#8E8E98] dark:text-[#6C6C77]'
               }`}
             />
@@ -429,7 +429,7 @@ export const MobileBottomDock: React.FC<MobileBottomDockProps> = ({
           <span
             className={`text-[10px] leading-none tracking-[-0.01em] transition-colors ${
               isYouActive
-                ? 'font-bold text-[#111113] dark:text-[#8FB4D9]'
+                ? 'font-bold text-[#111113] dark:text-[#FFB800]'
                 : 'font-medium text-[#8E8E98] dark:text-[#6C6C77]'
             }`}
           >

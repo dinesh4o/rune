@@ -69,7 +69,7 @@ export const ReferView: React.FC<ReferViewProps> = ({referral, onNotify}) => {
 
       <section className="rounded-[28px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-[#232329] p-6 sm:p-8 flex flex-col gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#EBF1F6] dark:bg-[#162333] text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#FFF6D6] dark:bg-[#2A220A] text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center shrink-0">
             <Gift className="w-6 h-6" />
           </div>
           <div className="min-w-0">
@@ -120,7 +120,7 @@ export const ReferView: React.FC<ReferViewProps> = ({referral, onNotify}) => {
         <button
           type="button"
           onClick={handleShare}
-          className="w-full h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          className="w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           <Share2 className="w-4 h-4" />
           Share invite link

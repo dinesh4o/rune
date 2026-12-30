@@ -249,7 +249,7 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
     <ModalSheet open={open} onClose={onClose} title="Backup & export" maxWidthClass="max-w-[500px]">
       <div className="flex flex-col gap-4">
         {/* Google Drive backup card with official multi-color Google Drive triangle */}
-        <section className="rounded-[24px] bg-[#F5F8FC] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col gap-4">
+        <section className="rounded-[24px] bg-[#F7F7F5] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col gap-4">
           <div className="flex items-start gap-3.5">
             <ServiceLogo name="Google Drive" size="lg" />
             <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
           )}
 
           {driveNotice && (
-            <p className="text-xs font-medium text-[#37577A] dark:text-[#8FB4D9] leading-snug" role="status">
+            <p className="text-xs font-medium text-[#FFB800] dark:text-[#FFB800] leading-snug" role="status">
               {driveNotice}
             </p>
           )}
@@ -287,7 +287,7 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
             type="button"
             disabled={driveBusy}
             onClick={handleGoogleDriveBackup}
-            className="w-full h-11 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
+            className="w-full h-11 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
           >
             {driveBusy ? (
               <>
@@ -304,14 +304,14 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
         </section>
 
         {/* Real local backup & export actions */}
-        <section className="rounded-[24px] bg-[#F5F8FC] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
+        <section className="rounded-[24px] bg-[#F7F7F5] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
           <button
             type="button"
             onClick={handleDownloadJson}
             className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.04] cursor-pointer"
           >
             <span className="w-9 h-9 rounded-xl bg-white dark:bg-[#1F1F28] inline-flex items-center justify-center shrink-0">
-              <Download className="w-4 h-4 text-[#37577A] dark:text-[#8FB4D9]" />
+              <Download className="w-4 h-4 text-[#FFB800] dark:text-[#FFB800]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold">Download JSON backup</p>

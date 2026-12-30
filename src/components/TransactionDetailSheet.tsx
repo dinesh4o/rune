@@ -352,8 +352,8 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
 
                 {transaction.split && (
                   <div className="flex items-center justify-between gap-3 py-3 text-[13px]">
-                    <span className="text-[#2B4666] dark:text-[#8FB4D9] font-medium">Split 50/50</span>
-                    <span className="font-semibold text-[#2B4666] dark:text-[#8FB4D9] tabular-nums">
+                    <span className="text-[#B45309] dark:text-[#FFB800] font-medium">Split 50/50</span>
+                    <span className="font-semibold text-[#B45309] dark:text-[#FFB800] tabular-nums">
                       {formatCurrency(transaction.amount / 2, currency)} each
                     </span>
                   </div>
@@ -381,7 +381,7 @@ export const TransactionDetailSheet: React.FC<TransactionDetailSheetProps> = ({
                   onClick={() => onToggleSplit(transaction)}
                   className={`py-2.5 rounded-2xl border flex flex-col items-center gap-1 cursor-pointer transition-colors ${
                     transaction.split
-                      ? 'bg-[#EBF1F6] dark:bg-[#4F7296]/20 border-[#37577A]/50 text-[#2B4666] dark:text-[#8FB4D9]'
+                      ? 'bg-[#FFF6D6] dark:bg-[#FFB800]/20 border-[#FFB800]/50 text-[#B45309] dark:text-[#FFB800]'
                       : 'bg-white dark:bg-white/[0.06] hover:bg-black/[0.03] dark:hover:bg-white/[0.11] border-black/[0.06] dark:border-white/[0.08] text-[#111113] dark:text-white/85'
                   }`}
                 >

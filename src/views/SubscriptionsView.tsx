@@ -75,7 +75,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
         <button
           type="button"
           onClick={onOpenAddSubscription}
-          className="h-10 px-4 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-[0_6px_16px_rgba(79,114,150,0.2)] transition-all active:scale-[0.98] cursor-pointer"
+          className="h-10 px-4 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 shadow-[0_6px_16px_rgba(255,184,0,0.2)] transition-all active:scale-[0.98] cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           Add subscription
@@ -163,7 +163,7 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-semibold text-[#2B4666] dark:text-[#8FB4D9] tabular-nums whitespace-nowrap">
+              <span className="text-xs font-semibold text-[#B45309] dark:text-[#FFB800] tabular-nums whitespace-nowrap">
                 {formatDaysCountdown(daysUntilDate(spotlight.nextBillingDate))}
               </span>
             </div>
@@ -279,13 +279,13 @@ export const SubscriptionsView: React.FC<SubscriptionsViewProps> = ({
                       </p>
                       {sub.sharedWithFamily && (
                         <Users
-                          className="w-3.5 h-3.5 text-[#37577A] shrink-0"
+                          className="w-3.5 h-3.5 text-[#FFB800] shrink-0"
                           aria-label="Shared with family"
                         />
                       )}
                     </div>
                     <p className="text-xs text-[#6E6E77] dark:text-[#9E9EA7] truncate mt-0.5 tabular-nums">
-                      <span className={dueSoon ? 'text-[#2B4666] dark:text-[#8FB4D9] font-medium' : ''}>
+                      <span className={dueSoon ? 'text-[#B45309] dark:text-[#FFB800] font-medium' : ''}>
                         {isPaused ? 'Paused' : formatDaysCountdown(days)}
                       </span>
                       <span aria-hidden="true"> · </span>

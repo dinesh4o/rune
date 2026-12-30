@@ -189,7 +189,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                     }}
                     className="w-full px-3 py-2.5 rounded-xl flex items-center gap-2.5 text-[13px] font-semibold text-[#111113] dark:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.08] cursor-pointer"
                   >
-                    <Plus className="w-4 h-4 text-[#37577A]" />
+                    <Plus className="w-4 h-4 text-[#FFB800]" />
                     Log entry
                   </button>
                   <button
@@ -236,7 +236,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                   <motion.span
                     layoutId="history-member-pill"
                     transition={{type: 'spring', stiffness: 460, damping: 32}}
-                    className="absolute inset-0 rounded-full bg-[#37577A]"
+                    className="absolute inset-0 rounded-full bg-[#FFB800]"
                   />
                 )}
                 {chip.color && (
@@ -263,7 +263,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
           <button
             type="button"
             onClick={handleResetFilters}
-            className="text-xs font-semibold text-[#37577A] hover:underline cursor-pointer"
+            className="text-xs font-semibold text-[#FFB800] hover:underline cursor-pointer"
           >
             Clear
           </button>
@@ -294,7 +294,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenAddTransaction('expense')}
-              className="h-10 px-5 rounded-full bg-[#37577A] text-white text-xs font-bold cursor-pointer"
+              className="h-10 px-5 rounded-full bg-[#FFB800] text-[#0A0A0C] text-xs font-bold cursor-pointer"
             >
               Log entry
             </button>
@@ -353,7 +353,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
           <SlidersHorizontal className="w-4 h-4" strokeWidth={2.2} />
           <span>Filters</span>
           {activeFilterCount > 0 && (
-            <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#37577A] text-white text-[10px] font-bold inline-flex items-center justify-center tabular-nums">
+            <span className="ml-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[10px] font-bold inline-flex items-center justify-center tabular-nums">
               {activeFilterCount}
             </span>
           )}
@@ -375,7 +375,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search merchants or notes..."
-              className="w-full h-11 pl-11 pr-10 rounded-full bg-[#F4F4F1] dark:bg-[#181820] border border-transparent focus:border-[#37577A] text-sm text-[#111113] dark:text-white placeholder:text-[#71717A] focus:outline-none"
+              className="w-full h-11 pl-11 pr-10 rounded-full bg-[#F4F4F1] dark:bg-[#181820] border border-transparent focus:border-[#FFB800] text-sm text-[#111113] dark:text-white placeholder:text-[#71717A] focus:outline-none"
             />
             {query && (
               <button
@@ -409,7 +409,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
                     onClick={() => setTypeFilter(tab.id)}
                     className={`h-9 px-4 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#37577A] text-white'
+                        ? 'bg-[#FFB800] text-[#0A0A0C]'
                         : 'bg-[#F4F4F1] dark:bg-[#181820] text-[#52525B] dark:text-[#D4D4D8]'
                     }`}
                   >
@@ -496,7 +496,7 @@ export const ActivityView: React.FC<ActivityViewProps> = ({
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="flex-1 h-11 rounded-full bg-[#37577A] text-white text-sm font-bold cursor-pointer"
+              className="flex-1 h-11 rounded-full bg-[#FFB800] text-[#0A0A0C] text-sm font-bold cursor-pointer"
             >
               Show {filtered.length} {filtered.length === 1 ? 'result' : 'results'}
             </button>

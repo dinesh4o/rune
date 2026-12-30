@@ -759,7 +759,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                             layoutId="tx-type-segmented-pill"
                             transition={{type: 'spring', stiffness: 460, damping: 32}}
                             className={`absolute inset-0 rounded-full ${
-                              tabType === 'income' ? 'bg-emerald-400' : 'bg-[#37577A]'
+                              tabType === 'income' ? 'bg-emerald-400' : 'bg-[#FFB800]'
                             }`}
                           />
                         )}
@@ -849,7 +849,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         }}
                         className={`h-7 px-3 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                           selected
-                            ? 'bg-[#37577A] text-white'
+                            ? 'bg-[#FFB800] text-[#0A0A0C]'
                             : 'bg-black/[0.05] dark:bg-white/[0.06] text-[#52525B] dark:text-white/65 hover:text-[#111113] dark:hover:text-white'
                         }`}
                       >
@@ -1234,7 +1234,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                           }
                         }}
                         placeholder={type === 'income' ? 'Client payout' : 'Dinner with Sam'}
-                        className="w-full h-12 pl-4 pr-14 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#37577A] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A] dark:placeholder:text-white/35 focus:outline-none transition-colors"
+                        className="w-full h-12 pl-4 pr-14 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/[0.1] focus:border-[#FFB800] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A] dark:placeholder:text-white/35 focus:outline-none transition-colors"
                       />
                       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[#71717A] dark:text-white/40 tabular-nums">
                         {note.length}/{NOTE_MAX_LEN}
@@ -1254,7 +1254,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                             }}
                             className={`h-8 px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                               selected
-                                ? 'bg-[#37577A] text-white'
+                                ? 'bg-[#FFB800] text-[#0A0A0C]'
                                 : 'bg-black/[0.05] dark:bg-white/[0.07] text-[#52525B] dark:text-white/75'
                             }`}
                           >
@@ -1297,7 +1297,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowNoteSheet(false)}
-                      className="mt-4 w-full h-12 rounded-full bg-[#37577A] text-white text-[14px] font-bold cursor-pointer active:scale-[0.98] transition-transform"
+                      className="mt-4 w-full h-12 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[14px] font-bold cursor-pointer active:scale-[0.98] transition-transform"
                     >
                       Save note
                     </button>

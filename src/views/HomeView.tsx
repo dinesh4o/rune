@@ -278,8 +278,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           style={{
             background:
               settings.theme === 'dark'
-                ? 'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(79, 114, 150, 0.34) 0%, rgba(43, 70, 102, 0.14) 40%, transparent 74%)'
-                : 'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(79, 114, 150, 0.24) 0%, rgba(143, 180, 217, 0.10) 44%, transparent 76%)',
+                ? 'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(255, 184, 0, 0.34) 0%, rgba(217, 119, 6, 0.14) 40%, transparent 74%)'
+                : 'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(255, 184, 0, 0.24) 0%, rgba(255, 214, 102, 0.10) 44%, transparent 76%)',
             filter: 'blur(22px)',
           }}
         />
@@ -348,7 +348,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {formatCurrency(monthly.income, settings.currency)}
         </span>
         <span className="h-8 px-3.5 rounded-full bg-[#EFEFEB] dark:bg-[#14141A] border border-black/[0.04] dark:border-[#22222B] inline-flex items-center gap-1.5 text-[12px] font-semibold tabular-nums text-[#111113] dark:text-white">
-          <ArrowUpRight className="w-3.5 h-3.5 text-[#37577A]" strokeWidth={2.4} />
+          <ArrowUpRight className="w-3.5 h-3.5 text-[#FFB800]" strokeWidth={2.4} />
           {formatCurrency(monthly.expenses, settings.currency)}
         </span>
       </button>
@@ -359,7 +359,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           type="button"
           whileTap={{scale: 0.94}}
           onClick={() => onOpenAddTransaction('expense')}
-          className="h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          className="h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[14px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
         >
           <ArrowUpRight className="w-[18px] h-[18px]" strokeWidth={2.5} />
           <span>Pay</span>
@@ -406,7 +406,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <Bell className="w-3 h-3 text-[#37577A]" strokeWidth={2.5} />
+          <Bell className="w-3 h-3 text-[#FFB800]" strokeWidth={2.5} />
           <p className="text-[13px] font-semibold text-[#111113] dark:text-white truncate">
             {nextSub.name}
           </p>
@@ -554,7 +554,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {swipeUpOffset > 6 && (
         <div
           aria-hidden="true"
-          className="lg:hidden pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[82px] z-30 h-8 px-4 rounded-full bg-[#37577A] text-white text-[12px] font-bold inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(79,114,150,0.35)]"
+          className="lg:hidden pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[82px] z-30 h-8 px-4 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(255,184,0,0.35)]"
           style={{
             opacity: Math.min(1, swipeUpOffset / 34),
             transform: `translate3d(0, ${-Math.min(20, swipeUpOffset * 0.3)}px, 0)`,

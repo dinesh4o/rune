@@ -44,7 +44,7 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
         <>
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.03em] flex items-center gap-2.5">
-              <HelpCircle className="w-7 h-7 text-[#37577A]" />
+              <HelpCircle className="w-7 h-7 text-[#FFB800]" />
               Help &amp; shortcuts
             </h1>
             <p className="text-sm text-[#6E6E77] dark:text-[#9E9EA7] mt-1">
@@ -54,7 +54,7 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
 
           <section className="rounded-[26px] bg-white dark:bg-[#111116] border border-[#E6E6E0]/75 dark:border-[#232329] p-6 space-y-4">
             <h2 className="font-display text-lg font-bold flex items-center gap-2">
-              <Keyboard className="w-4 h-4 text-[#37577A]" />
+              <Keyboard className="w-4 h-4 text-[#FFB800]" />
               Desktop shortcuts
             </h2>
             <div className="divide-y divide-[#F0F0EC] dark:divide-[#232329] text-sm">
@@ -99,7 +99,7 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('feedback')}
-                className="h-10 px-4 rounded-full bg-[#37577A] text-white text-xs font-semibold cursor-pointer"
+                className="h-10 px-4 rounded-full bg-[#FFB800] text-[#0A0A0C] text-xs font-semibold cursor-pointer"
               >
                 Report an issue or send feedback
               </button>
@@ -112,7 +112,7 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
         <>
           <div>
             <h1 className="font-display text-3xl font-bold tracking-[-0.03em] flex items-center gap-2.5">
-              <MessageSquare className="w-7 h-7 text-[#37577A]" />
+              <MessageSquare className="w-7 h-7 text-[#FFB800]" />
               Feedback &amp; issues
             </h1>
             <p className="text-sm text-[#6E6E77] dark:text-[#9E9EA7] mt-1">
@@ -143,11 +143,11 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Share what felt great, what broke, or what Rune should add next..."
-                className="w-full p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1C1C22] border border-[#E6E6E0] dark:border-[#2C2C34] text-sm focus:outline-none focus:border-[#37577A]"
+                className="w-full p-4 rounded-2xl bg-[#F7F7F5] dark:bg-[#1C1C22] border border-[#E6E6E0] dark:border-[#2C2C34] text-sm focus:outline-none focus:border-[#FFB800]"
               />
               <button
                 type="submit"
-                className="self-start h-11 px-6 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-sm font-semibold cursor-pointer"
+                className="self-start h-11 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-sm font-semibold cursor-pointer"
               >
                 Save note
               </button>
@@ -160,7 +160,7 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
               <div className="divide-y divide-[#F0F0EC] dark:divide-[#232329]">
                 {feedbackLog.map((f) => (
                   <div key={f.id} className="py-3">
-                    <p className="text-xs font-semibold text-[#2B4666] dark:text-[#8FB4D9] capitalize">
+                    <p className="text-xs font-semibold text-[#B45309] dark:text-[#FFB800] capitalize">
                       {f.kind} · {f.createdAt}
                     </p>
                     <p className="text-sm mt-1">{f.message}</p>
@@ -175,14 +175,14 @@ export const SupportLegalView: React.FC<SupportLegalViewProps> = ({
       {(mode === 'terms' || mode === 'privacy') && (
         <>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#2B4666] dark:text-[#8FB4D9] mb-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#B45309] dark:text-[#FFB800] mb-1">
               Draft outline — pending legal review by Dinesh
             </p>
             <h1 className="font-display text-3xl font-bold tracking-[-0.03em] flex items-center gap-2.5">
               {mode === 'terms' ? (
-                <FileText className="w-7 h-7 text-[#37577A]" />
+                <FileText className="w-7 h-7 text-[#FFB800]" />
               ) : (
-                <Shield className="w-7 h-7 text-[#37577A]" />
+                <Shield className="w-7 h-7 text-[#FFB800]" />
               )}
               {mode === 'terms' ? 'Terms of Service' : 'Privacy Policy'}
             </h1>

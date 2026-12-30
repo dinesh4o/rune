@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {Download, RefreshCw, X} from 'lucide-react';
 
-const CURRENT_APP_VERSION = '1.1.0';
+const CURRENT_APP_VERSION = '1.1.1';
 const VERSION_ENDPOINT = 'https://rune-expense-tracker.vercel.app/version.json';
 
 interface RemoteVersion {
@@ -103,7 +103,7 @@ export const UpdateBanner: React.FC = () => {
             <button
               type="button"
               onClick={handleApply}
-              className="h-7 px-3 rounded-full bg-[#37577A] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
+              className="h-7 px-3 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shrink-0"
             >
               {updateKind === 'native' ? (
                 <>

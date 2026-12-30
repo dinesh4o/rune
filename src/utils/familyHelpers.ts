@@ -1,7 +1,7 @@
 import type {FamilyMember, Transaction} from '../types';
 
 export const FAMILY_MEMBER_COLORS = [
-  '#37577A',
+  '#FFB800',
   '#22C55E',
   '#38BDF8',
   '#C084FC',
