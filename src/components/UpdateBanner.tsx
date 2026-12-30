@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {Download, RefreshCw, X} from 'lucide-react';
 
-const CURRENT_APP_VERSION = '1.0.0';
+const CURRENT_APP_VERSION = '1.0.1';
 const VERSION_ENDPOINT = 'https://rune-expense-tracker.vercel.app/version.json';
 
 interface RemoteVersion {

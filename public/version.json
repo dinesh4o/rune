@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "nativeVersion": "1.0.0",
   "updatedAt": "2026-12-30",
-  "notes": "Initial open-source Rune release with OTA live updates",
+  "notes": "Instant cache-busting OTA updates enabled",
   "releaseUrl": "https://github.com/dinesh4o/rune/releases/latest"
 }
