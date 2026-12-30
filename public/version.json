@@ -1,10 +1,10 @@
 {
-  "version": "1.2.3",
-  "nativeVersion": "1.2.3",
-  "apkUrl": "https://github.com/dinesh4o/rune/releases/download/v1.2.3/rune-v1.2.3-android.apk",
+  "version": "1.2.4",
+  "nativeVersion": "1.2.4",
+  "apkUrl": "https://github.com/dinesh4o/rune/releases/download/v1.2.4/rune-v1.2.4-android.apk",
   "forceUpdate": true,
   "enabled": true,
   "updatedAt": "2026-12-30",
-  "notes": "Direct in-app APK Update Wall, silky 120fps card tray & swipe-up/down gestures, centered cards, edit & delete cards, and cloud legacy seed cleanup",
+  "notes": "Play-Protect-safe signed release build — removed REQUEST_INSTALL_PACKAGES and dynamic APK installer",
   "releaseUrl": "https://github.com/dinesh4o/rune/releases/latest"
 }

@@ -7,8 +7,8 @@ android {
         applicationId "app.rune.tracker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 4
-        versionName "1.2.3"
+        versionCode 5
+        versionName "1.2.4"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    def releaseKeystorePath = System.getenv("RUNE_KEYSTORE_PATH")
+    def releaseStorePass = System.getenv("RUNE_KEYSTORE_PASSWORD")
+    def releaseKeyAlias = System.getenv("RUNE_KEY_ALIAS")
+    def releaseKeyPass = System.getenv("RUNE_KEY_PASSWORD")
+
+    signingConfigs {
+        if (releaseKeystorePath && releaseStorePass && releaseKeyAlias && releaseKeyPass) {
+            release {
+                storeFile file(releaseKeystorePath)
+                storePassword releaseStorePass
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPass
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (signingConfigs.findByName("release")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
