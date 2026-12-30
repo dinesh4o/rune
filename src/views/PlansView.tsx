@@ -164,7 +164,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
                     <motion.span
                       layoutId="rune-pricing-billing"
                       transition={{type: 'spring', stiffness: 460, damping: 32}}
-                      className="absolute inset-0 rounded-full bg-[#F4F4F0] dark:bg-[#FFB800]"
+                      className="absolute inset-0 rounded-full bg-[#F4F4F0] dark:bg-[#4F7296]"
                     />
                   )}
                   <span className="relative z-10 capitalize">{period}</span>
@@ -266,27 +266,27 @@ export const PlansView: React.FC<PlansViewProps> = ({
             </div>
           </div>
 
-          {/* Comparison rows */}
+          {/* Comparison rows — clean borderless table with subtle hover tint */}
           {rows.map((row) => {
             const Icon = row.icon;
             return (
               <React.Fragment key={row.label}>
-                <div className="py-3.5 pr-4 border-t border-black/[0.07] dark:border-white/[0.08] flex items-center gap-2.5 text-[13px] text-[#52525B] dark:text-[#B4B4BE]">
+                <div className="py-3.5 pr-4 flex items-center gap-2.5 text-[13px] text-[#52525B] dark:text-[#B4B4BE]">
                   <Icon className="w-4 h-4 opacity-60 shrink-0" strokeWidth={1.8} />
                   <span>{row.label}</span>
                 </div>
-                <div className="px-6 py-3.5 border-t border-black/[0.07] dark:border-white/[0.08] flex items-center">
+                <div className="px-6 py-3.5 flex items-center">
                   {renderCell(row.free)}
                 </div>
                 <div
-                  className="px-6 py-3.5 border-t border-white/[0.14] flex items-center"
+                  className="px-6 py-3.5 flex items-center"
                   style={{
                     background: 'linear-gradient(180deg, #325072 0%, #243C5A 100%)',
                   }}
                 >
                   {renderCell(row.pro, true)}
                 </div>
-                <div className="px-6 py-3.5 border-t border-black/[0.07] dark:border-white/[0.08] flex items-center">
+                <div className="px-6 py-3.5 flex items-center">
                   {renderCell(row.family)}
                 </div>
               </React.Fragment>
@@ -294,8 +294,8 @@ export const PlansView: React.FC<PlansViewProps> = ({
           })}
 
           {/* CTA Footer Row */}
-          <div className="pt-6 border-t border-black/[0.07] dark:border-white/[0.08]" />
-          <div className="px-6 pt-6 pb-4 border-t border-black/[0.07] dark:border-white/[0.08]">
+          <div className="pt-6" />
+          <div className="px-6 pt-6 pb-4">
             <button
               type="button"
               onClick={() => onSelectPlan('free')}
@@ -328,13 +328,13 @@ export const PlansView: React.FC<PlansViewProps> = ({
               {currentPlan !== 'pro' && <ArrowRight className="w-3.5 h-3.5" />}
             </button>
           </div>
-          <div className="px-6 pt-6 pb-4 border-t border-black/[0.07] dark:border-white/[0.08] flex flex-col items-start gap-2">
+          <div className="px-6 pt-6 pb-4 flex flex-col items-start gap-2">
             <button
               type="button"
               onClick={() => onSelectPlan('family')}
               className={`h-10 px-5 rounded-full text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                 currentPlan === 'family'
-                  ? 'bg-[#FFB800]/20 text-[#B45309] dark:text-[#FFB800]'
+                  ? 'bg-[#37577A]/20 text-[#2B4666] dark:text-[#8FB4D9]'
                   : 'bg-[#111113] dark:bg-white text-white dark:text-[#0A0A0C] hover:opacity-90'
               }`}
             >
@@ -345,7 +345,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenFamily}
-                className="text-[12px] font-semibold text-[#B45309] dark:text-[#FFB800] hover:underline cursor-pointer"
+                className="text-[12px] font-semibold text-[#2B4666] dark:text-[#8FB4D9] hover:underline cursor-pointer"
               >
                 Manage family seats →
               </button>
@@ -379,7 +379,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
             Unlimited solo tracking, Google Drive backup &amp; trends.
           </p>
 
-          <ul className="mt-5 divide-y divide-white/[0.14] text-[13px]">
+          <ul className="mt-5 space-y-1 text-[13px]">
             {rows.filter((r) => r.pro !== false).map((r) => (
               <li key={r.label} className="py-2.5 flex items-center justify-between gap-2">
                 <span className="text-white/80">{r.label}</span>
@@ -402,7 +402,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
         <section className="rounded-[26px] p-6 bg-white dark:bg-[#111116] border border-black/[0.08] dark:border-white/[0.09]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[14px] font-bold text-[#111113] dark:text-white">Family</span>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#FFF6D6] text-[#B45309] dark:bg-[#2A220A] dark:text-[#FFB800]">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F6] text-[#2B4666] dark:bg-[#162333] dark:text-[#8FB4D9]">
               {INCLUDED_FAMILY_SEATS} seats incl.
             </span>
           </div>
@@ -442,7 +442,7 @@ export const PlansView: React.FC<PlansViewProps> = ({
             </div>
           </div>
 
-          <ul className="mt-4 divide-y divide-black/[0.06] dark:divide-white/[0.08] text-[13px]">
+          <ul className="mt-4 space-y-1 text-[13px]">
             {rows.map((r) => (
               <li key={r.label} className="py-2.5 flex items-center justify-between gap-2">
                 <span className="text-[#52525B] dark:text-[#A1A1AA]">{r.label}</span>

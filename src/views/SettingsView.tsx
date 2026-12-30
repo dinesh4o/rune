@@ -70,7 +70,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
       <span
         className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-colors flex items-center ${
-          checked ? 'bg-[#FFB800] justify-end' : 'bg-[#DCDBD3] dark:bg-[#32323C] justify-start'
+          checked ? 'bg-[#37577A] justify-end' : 'bg-[#DCDBD3] dark:bg-[#32323C] justify-start'
         }`}
       >
         <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
@@ -102,7 +102,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-[#FFF6D6] text-[#B45309] dark:bg-[#2A220A] dark:text-[#FFB800] inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-[#EBF1F6] text-[#2B4666] dark:bg-[#162333] dark:text-[#8FB4D9] inline-flex items-center justify-center shrink-0">
                 {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
               </span>
               <div className="min-w-0">
@@ -114,7 +114,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <span
               className={`w-11 h-6 rounded-full p-0.5 shrink-0 transition-colors flex items-center ${
-                isDark ? 'bg-[#FFB800] justify-end' : 'bg-[#DCDBD3] justify-start'
+                isDark ? 'bg-[#37577A] justify-end' : 'bg-[#DCDBD3] justify-start'
               }`}
             >
               <span className="w-5 h-5 rounded-full bg-white shadow-xs" />
@@ -131,7 +131,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <section className="rounded-[24px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-white/[0.07] px-5 py-4 flex flex-col gap-3.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[#111113] dark:text-[#FFB800] inline-flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] text-[#111113] dark:text-[#8FB4D9] inline-flex items-center justify-center shrink-0">
                   <Type className="w-4 h-4" />
                 </span>
                 <div className="min-w-0">
@@ -167,7 +167,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <motion.span
                         layoutId="settings-font-scale-pill"
                         transition={{type: 'spring', stiffness: 460, damping: 32}}
-                        className="absolute inset-0 rounded-full bg-[#FFB800]"
+                        className="absolute inset-0 rounded-full bg-[#37577A]"
                       />
                     )}
                     <span className="relative z-10">{opt.short}</span>
@@ -200,7 +200,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <span className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] font-display text-[16px] font-bold text-[#111113] dark:text-[#FFB800] inline-flex items-center justify-center shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] font-display text-[16px] font-bold text-[#111113] dark:text-[#8FB4D9] inline-flex items-center justify-center shrink-0">
                 {currencyMeta.symbol}
               </span>
               <div className="min-w-0">
@@ -218,7 +218,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Notifications */}
       <section className="rounded-[24px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-white/[0.07] overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06]">
         <div className="px-5 py-3.5 flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[#FFB800]" />
+          <Bell className="w-4 h-4 text-[#37577A]" />
           <h2 className="font-display text-[15px] font-bold text-[#111113] dark:text-white">
             Notifications
           </h2>
@@ -256,7 +256,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => onUpdateNotifications({reminderLeadDays: days})}
                     className={`h-7 px-3 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#FFB800] text-[#0A0A0C]'
+                        ? 'bg-[#37577A] text-white'
                         : 'text-[#71717A] dark:text-[#9E9EA7]'
                     }`}
                   >
@@ -274,7 +274,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <button
           type="button"
           onClick={onOpenCloudBackup}
-          className="w-full rounded-[24px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-white/[0.07] hover:border-[#FFB800]/50 p-4 flex items-center gap-3.5 text-left transition-all active:scale-[0.99] cursor-pointer"
+          className="w-full rounded-[24px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-white/[0.07] hover:border-[#37577A]/50 p-4 flex items-center gap-3.5 text-left transition-all active:scale-[0.99] cursor-pointer"
         >
           <ServiceLogo name="Google Drive" size="md" />
           <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Google Drive backup, CSV export &amp; JSON restore
             </p>
           </div>
-          <span className="h-8 px-3.5 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold shrink-0 inline-flex items-center">
+          <span className="h-8 px-3.5 rounded-full bg-[#37577A] text-white text-[12px] font-bold shrink-0 inline-flex items-center">
             Open
           </span>
         </button>

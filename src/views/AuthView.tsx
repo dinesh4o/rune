@@ -194,7 +194,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
         className="pointer-events-none fixed top-[-28px] left-1/2 -translate-x-1/2 w-[120vw] max-w-[540px] h-[190px] z-0"
         style={{
           background:
-            'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(255, 184, 0, 0.22) 0%, rgba(255, 184, 0, 0.06) 46%, transparent 76%)',
+            'radial-gradient(ellipse 62% 72% at 50% 8%, rgba(79, 114, 150, 0.22) 0%, rgba(79, 114, 150, 0.06) 46%, transparent 76%)',
           filter: 'blur(24px)',
         }}
       />
@@ -230,7 +230,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                 transition={{duration: 0.24, ease: [0.16, 1, 0.3, 1]}}
                 className="flex flex-col items-center text-center"
               >
-                <span className="w-16 h-16 rounded-[22px] bg-[#FFB800]/16 text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center mb-5">
+                <span className="w-16 h-16 rounded-[22px] bg-[#37577A]/16 text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center justify-center mb-5">
                   <Mail className="w-8 h-8" strokeWidth={1.8} />
                 </span>
                 <h1 className="font-display text-[28px] font-bold tracking-[-0.03em] leading-tight">
@@ -249,7 +249,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     setError('');
                     setNotice('Confirmed? Sign in with your password.');
                   }}
-                  className="mt-8 w-full h-[54px] rounded-full bg-[#111113] text-white dark:bg-[#FFB800] dark:text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-opacity hover:opacity-92"
+                  className="mt-8 w-full h-[54px] rounded-full bg-[#111113] text-white dark:bg-[#4F7296] dark:text-white text-[15px] font-bold cursor-pointer transition-opacity hover:opacity-92"
                 >
                   Back to sign in
                 </motion.button>
@@ -265,7 +265,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
               >
                 {/* Official Rune app icon */}
                 <div className="flex flex-col items-center text-center mb-8">
-                  <div className="w-[72px] h-[72px] rounded-[20px] overflow-hidden shadow-[0_14px_34px_rgba(249,115,22,0.24)] flex items-center justify-center">
+                  <div className="w-[72px] h-[72px] rounded-[20px] overflow-hidden shadow-[0_14px_34px_rgba(55,87,122,0.24)] flex items-center justify-center">
                     <img
                       src="/logo/rune-app-icon.png"
                       alt="rune"
@@ -299,7 +299,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                       placeholder="Full name"
                       autoComplete="name"
                       aria-label="Full name"
-                      className="w-full h-[52px] px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#FFB800] transition-shadow"
+                      className="w-full h-[52px] px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#37577A] transition-shadow"
                     />
                   )}
 
@@ -310,7 +310,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     placeholder="Email address"
                     autoComplete="email"
                     aria-label="Email address"
-                    className="w-full h-[52px] px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#FFB800] transition-shadow"
+                    className="w-full h-[52px] px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#37577A] transition-shadow"
                   />
 
                   {mode !== 'forgot' && (
@@ -322,7 +322,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                         placeholder="Password"
                         autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                         aria-label="Password"
-                        className="w-full h-[52px] pl-4 pr-12 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#FFB800] transition-shadow"
+                        className="w-full h-[52px] pl-4 pr-12 rounded-2xl bg-black/[0.045] dark:bg-white/[0.08] text-[15px] text-[#111113] dark:text-white placeholder:text-[#71717A]/70 focus:outline-none focus:ring-2 focus:ring-[#37577A] transition-shadow"
                       />
                       <button
                         type="button"
@@ -367,7 +367,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
                     type="submit"
                     disabled={busy || googleBusy}
                     whileTap={{scale: 0.97}}
-                    className="mt-2 w-full h-[54px] rounded-full bg-[#111113] text-white dark:bg-[#FFB800] dark:text-[#0A0A0C] text-[15px] font-bold tracking-[-0.01em] cursor-pointer transition-opacity hover:opacity-92 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                    className="mt-2 w-full h-[54px] rounded-full bg-[#111113] text-white dark:bg-[#4F7296] dark:text-white text-[15px] font-bold tracking-[-0.01em] cursor-pointer transition-opacity hover:opacity-92 disabled:opacity-60 inline-flex items-center justify-center gap-2"
                   >
                     {busy && <Loader2 className="w-4 h-4 animate-spin" />}
                     {mode === 'login'

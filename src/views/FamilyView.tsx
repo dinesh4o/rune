@@ -243,11 +243,11 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
   if (isLocked) {
     return (
       <div className="max-w-[500px] mx-auto py-8 flex flex-col items-center text-center animate-view-in">
-        <span className="w-14 h-14 rounded-[20px] bg-[#FFB800]/18 text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center mb-4">
+        <span className="w-14 h-14 rounded-[20px] bg-[#37577A]/18 text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center justify-center mb-4">
           <Crown className="w-7 h-7" />
         </span>
 
-        <span className="h-6 px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[10px] font-bold uppercase tracking-[0.08em] text-[#B45309] dark:text-[#FFB800] inline-flex items-center gap-1.5 mb-3">
+        <span className="h-6 px-3 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[10px] font-bold uppercase tracking-[0.08em] text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center gap-1.5 mb-3">
           <Lock className="w-3 h-3" />
           Family Plan
         </span>
@@ -288,7 +288,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
           type="button"
           whileTap={{scale: 0.96}}
           onClick={() => onOpenPlans?.()}
-          className="mt-6 w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-colors"
+          className="mt-6 w-full h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold cursor-pointer transition-colors"
         >
           View Family Plans
         </motion.button>
@@ -318,7 +318,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
               {family.name}
             </h1>
             {currentPlan === 'family' && (
-              <span className="h-5 px-2 rounded-full bg-[#FFB800]/18 text-[#B45309] dark:text-[#FFB800] text-[10px] font-bold uppercase tracking-[0.04em] inline-flex items-center shrink-0">
+              <span className="h-5 px-2 rounded-full bg-[#37577A]/18 text-[#2B4666] dark:text-[#8FB4D9] text-[10px] font-bold uppercase tracking-[0.04em] inline-flex items-center shrink-0">
                 Active
               </span>
             )}
@@ -418,7 +418,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
       <section className="rounded-[26px] bg-black/[0.03] dark:bg-white/[0.04] p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] flex items-center gap-2 text-[#111113] dark:text-white">
-            <Users className="w-4 h-4 text-[#FFB800]" />
+            <Users className="w-4 h-4 text-[#37577A]" />
             Member seats
           </h2>
           <span className="text-[12px] font-semibold text-[#71717A] dark:text-[#8E8E98] tabular-nums">
@@ -507,12 +507,12 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
               placeholder={seatsLeft > 0 ? 'Invite by email' : 'All 6 seats filled'}
               disabled={seatsLeft <= 0}
               aria-label="Family member email"
-              className="flex-1 min-w-0 h-10 px-4 rounded-full bg-white dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] text-[13px] text-[#111113] dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#FFB800]"
+              className="flex-1 min-w-0 h-10 px-4 rounded-full bg-white dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] text-[13px] text-[#111113] dark:text-white disabled:opacity-50 focus:outline-none focus:border-[#37577A]"
             />
             <button
               type="submit"
               disabled={seatsLeft <= 0}
-              className="h-10 px-4 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold shrink-0 cursor-pointer disabled:opacity-45"
+              className="h-10 px-4 rounded-full bg-[#37577A] text-white text-[12px] font-bold shrink-0 cursor-pointer disabled:opacity-45"
             >
               Invite
             </button>
@@ -559,7 +559,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
       <section className="rounded-[26px] bg-black/[0.03] dark:bg-white/[0.04] p-5 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-[17px] font-bold tracking-[-0.02em] flex items-center gap-2 text-[#111113] dark:text-white">
-            <Target className="w-4 h-4 text-[#FFB800]" />
+            <Target className="w-4 h-4 text-[#37577A]" />
             Shared goals
           </h2>
           <button
@@ -597,7 +597,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
               />
               <button
                 type="submit"
-                className="h-10 px-4 rounded-2xl bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold cursor-pointer"
+                className="h-10 px-4 rounded-2xl bg-[#37577A] text-white text-[12px] font-bold cursor-pointer"
               >
                 Add
               </button>
@@ -624,7 +624,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleContributeGoal(goal.id, 100)}
-                    className="h-8 px-3 rounded-full bg-[#FFB800]/18 text-[#B45309] dark:text-[#FFB800] text-[12px] font-semibold shrink-0 cursor-pointer"
+                    className="h-8 px-3 rounded-full bg-[#37577A]/18 text-[#2B4666] dark:text-[#8FB4D9] text-[12px] font-semibold shrink-0 cursor-pointer"
                   >
                     + {formatCurrency(100, settings.currency)}
                   </button>
@@ -650,7 +650,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
           <button
             type="button"
             onClick={onOpenSubscriptions}
-            className="text-[12px] font-semibold text-[#B45309] dark:text-[#FFB800] hover:underline cursor-pointer"
+            className="text-[12px] font-semibold text-[#2B4666] dark:text-[#8FB4D9] hover:underline cursor-pointer"
           >
             Manage
           </button>
@@ -701,7 +701,7 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
               type="text"
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
-              className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] text-[14px] text-[#111113] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+              className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] text-[14px] text-[#111113] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#37577A]"
             />
           </label>
           <label className="block">
@@ -710,12 +710,12 @@ export const FamilyView: React.FC<FamilyViewProps> = ({
               type="number"
               value={budgetDraft}
               onChange={(e) => setBudgetDraft(e.target.value)}
-              className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] text-[14px] text-[#111113] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#FFB800]"
+              className="mt-1.5 w-full h-11 px-4 rounded-2xl bg-black/[0.045] dark:bg-white/[0.07] text-[14px] text-[#111113] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#37577A]"
             />
           </label>
           <button
             type="submit"
-            className="mt-1 h-12 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[15px] font-bold cursor-pointer"
+            className="mt-1 h-12 rounded-full bg-[#37577A] text-white text-[15px] font-bold cursor-pointer"
           >
             Save changes
           </button>

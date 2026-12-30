@@ -35,16 +35,16 @@ export const SWIPE_GLOW_PALETTES: Record<SwipeGlowId, SwipeGlowPalette> = {
   sunset: {
     id: 'sunset',
     label: 'Amber',
-    swatch: 'linear-gradient(120deg, #FFB800, #FB923C, #EC4899)',
-    leftGlow: 'rgba(255, 184, 0, 0.92)',
+    swatch: 'linear-gradient(120deg, #37577A, #FB923C, #EC4899)',
+    leftGlow: 'rgba(79, 114, 150, 0.92)',
     centerGlow: 'rgba(255, 248, 224, 0.96)',
     rightGlow: 'rgba(236, 72, 153, 0.88)',
-    trackFill: 'linear-gradient(90deg, rgba(255,184,0,0.22) 0%, rgba(251,146,60,0.42) 60%, rgba(236,72,153,0.34) 100%)',
+    trackFill: 'linear-gradient(90deg, rgba(79,114,150,0.22) 0%, rgba(251,146,60,0.42) 60%, rgba(236,72,153,0.34) 100%)',
     thumbTint: '#FDE68A',
-    accentHex: '#FFB800',
-    badgeBg: 'rgba(255, 184, 0, 0.16)',
+    accentHex: '#37577A',
+    badgeBg: 'rgba(79, 114, 150, 0.16)',
     badgeText: '#FCD34D',
-    cardSheen: 'rgba(255, 184, 0, 0.24)',
+    cardSheen: 'rgba(79, 114, 150, 0.24)',
   },
   // Electric cyan + sky + indigo
   aurora: {
@@ -99,7 +99,7 @@ export const SWIPE_GLOW_OPTIONS: Array<{id: SwipeGlowPreference; label: string; 
   {
     id: 'random',
     label: 'Random',
-    swatch: 'conic-gradient(from 0deg, #FFB800, #10B981, #38BDF8, #8B5CF6, #EC4899, #FFB800)',
+    swatch: 'conic-gradient(from 0deg, #37577A, #10B981, #38BDF8, #8B5CF6, #EC4899, #37577A)',
   },
   ...SWIPE_GLOW_IDS.map((id) => ({
     id,

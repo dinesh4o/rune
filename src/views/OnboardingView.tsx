@@ -181,7 +181,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[#71717A] dark:text-white/60 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors cursor-pointer"
               >
                 {theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-[#FFB800]" />
+                  <Sun className="w-4 h-4 text-[#37577A]" />
                 ) : (
                   <Moon className="w-4 h-4" />
                 )}
@@ -293,7 +293,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   onClick={() => setCurrencyWheelOpen(true)}
                   className="mt-5 h-12 px-5 rounded-full bg-black/[0.055] dark:bg-white/[0.1] text-[#111113] dark:text-white inline-flex items-center gap-2.5 text-[15px] font-semibold cursor-pointer hover:bg-black/[0.09] dark:hover:bg-white/[0.15] transition-colors"
                 >
-                  <span className="font-display text-[17px] font-bold text-[#B45309] dark:text-[#FFB800]">
+                  <span className="font-display text-[17px] font-bold text-[#2B4666] dark:text-[#8FB4D9]">
                     {currencyMeta.symbol}
                   </span>
                   <span>{currencyMeta.label}</span>
@@ -378,7 +378,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                         onClick={() => setBudget(String(val))}
                         className={`h-8 px-3.5 rounded-full text-[12px] font-semibold tabular-nums transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#FFB800] text-[#0A0A0C]'
+                            ? 'bg-[#37577A] text-white'
                             : 'bg-black/[0.05] dark:bg-white/[0.1] text-[#52525B] dark:text-white/75'
                         }`}
                       >
@@ -552,7 +552,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   type="button"
                   whileTap={{scale: 0.97}}
                   onClick={() => finish(alertsEnabled)}
-                  className="w-full h-[54px] rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-colors"
+                  className="w-full h-[54px] rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold cursor-pointer transition-colors"
                 >
                   Start tracking
                 </motion.button>

@@ -40,7 +40,41 @@ function saveDriveMeta(meta: DriveMeta): void {
   }
 }
 
-async function uploadJsonToGoogleDrive(accessToken: string, fileName: string, jsonContent: string): Promise<string> {
+async function requestDriveScopeOAuth(): Promise<{ok: boolean; error?: string}> {
+  if (!supabase) return {ok: false, error: 'Supabase is not configured on this build.'};
+  const cap = (window as Window & {Capacitor?: {isNativePlatform?: () => boolean}}).Capacitor;
+  const redirectBase = cap?.isNativePlatform?.()
+    ? 'app.rune.tracker://auth/callback'
+    : `${window.location.origin}/`;
+
+  const {error} = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      scopes: DRIVE_SCOPE,
+      redirectTo: redirectBase,
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'consent',
+        include_granted_scopes: 'true',
+      },
+    },
+  });
+
+  if (error) {
+    const msg = error.message.toLowerCase();
+    if (msg.includes('provider') && (msg.includes('enabled') || msg.includes('supported'))) {
+      return {ok: false, error: 'Enable Google OAuth in Supabase Dashboard first.'};
+    }
+    return {ok: false, error: error.message};
+  }
+  return {ok: true};
+}
+
+async function uploadJsonToGoogleDrive(
+  accessToken: string,
+  fileName: string,
+  jsonContent: string,
+): Promise<{ok: true; fileName: string} | {ok: false; needsScope: boolean; message: string}> {
   const boundary = 'rune_drive_boundary_' + Date.now();
   const metadata = {
     name: fileName,
@@ -57,22 +91,42 @@ async function uploadJsonToGoogleDrive(accessToken: string, fileName: string, js
     `${jsonContent}\r\n` +
     `--${boundary}--`;
 
-  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': `multipart/related; boundary=${boundary}`,
+  const res = await fetch(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': `multipart/related; boundary=${boundary}`,
+      },
+      body,
     },
-    body,
-  });
+  );
 
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(text || `Drive upload failed (${res.status})`);
+    const raw = await res.text().catch(() => '');
+    const lower = raw.toLowerCase();
+    const isScopeError =
+      res.status === 401 ||
+      res.status === 403 ||
+      lower.includes('insufficient') ||
+      lower.includes('scope');
+    if (isScopeError) {
+      return {
+        ok: false,
+        needsScope: true,
+        message: 'Google Drive permission is required. Redirecting to approve access…',
+      };
+    }
+    return {
+      ok: false,
+      needsScope: false,
+      message: `Google Drive upload failed (HTTP ${res.status}). Try again.`,
+    };
   }
 
   const data = (await res.json()) as {name?: string};
-  return data.name ?? fileName;
+  return {ok: true, fileName: data.name ?? fileName};
 }
 
 export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
@@ -85,10 +139,12 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
   const [driveBusy, setDriveBusy] = useState(false);
   const [driveMeta, setDriveMeta] = useState<DriveMeta>(() => readDriveMeta());
   const [driveError, setDriveError] = useState('');
+  const [driveNotice, setDriveNotice] = useState('');
   const restoreInputRef = useRef<HTMLInputElement>(null);
 
   const handleGoogleDriveBackup = async () => {
     setDriveError('');
+    setDriveNotice('');
     if (!supabase) {
       setDriveError('Supabase is not configured on this build.');
       return;
@@ -100,43 +156,38 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
       const providerToken = sessionData.session?.provider_token;
 
       if (!providerToken) {
-        // Trigger Google OAuth consent screen with explicit Google Drive file permission
-        const redirectBase =
-          (typeof window !== 'undefined' &&
-          (window as Window & {Capacitor?: {isNativePlatform?: () => boolean}}).Capacitor?.isNativePlatform?.()
-            ? 'app.rune.tracker://auth/callback'
-            : `${window.location.origin}/`);
-
-        const {error} = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            scopes: DRIVE_SCOPE,
-            redirectTo: redirectBase,
-            queryParams: {
-              access_type: 'offline',
-              prompt: 'consent',
-            },
-          },
-        });
-
-        if (error) {
-          const msg = error.message.toLowerCase();
-          if (msg.includes('provider') && (msg.includes('enabled') || msg.includes('supported'))) {
-            setDriveError('Enable Google OAuth in Supabase Dashboard first, then tap Back up to Drive.');
-          } else {
-            setDriveError(error.message);
-          }
+        const res = await requestDriveScopeOAuth();
+        if (!res.ok) {
+          setDriveError(res.error ?? 'Could not connect Google Drive.');
           setDriveBusy(false);
         }
         return;
       }
 
       const fileName = `rune-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      const savedName = await uploadJsonToGoogleDrive(
+      const upload = await uploadJsonToGoogleDrive(
         providerToken,
         fileName,
         JSON.stringify(state, null, 2),
       );
+
+      if (!upload.ok) {
+        if (upload.needsScope) {
+          // Existing Google login token lacked drive.file scope — re-prompt consent cleanly!
+          setDriveNotice(upload.message);
+          const oauthRes = await requestDriveScopeOAuth();
+          if (!oauthRes.ok) {
+            setDriveNotice('');
+            setDriveError(oauthRes.error ?? 'Could not request Google Drive permission.');
+            setDriveBusy(false);
+          }
+          return;
+        }
+        setDriveError(upload.message);
+        setDriveBusy(false);
+        return;
+      }
+
       const nextMeta: DriveMeta = {
         lastBackupAt: new Date().toLocaleString([], {
           day: '2-digit',
@@ -144,14 +195,14 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
           hour: '2-digit',
           minute: '2-digit',
         }),
-        fileName: savedName,
+        fileName: upload.fileName,
       };
       setDriveMeta(nextMeta);
       saveDriveMeta(nextMeta);
-      onNotify(`Saved ${savedName} to Google Drive.`);
-    } catch (err) {
-      setDriveError(err instanceof Error ? err.message : 'Google Drive upload failed.');
-    } finally {
+      onNotify(`Saved ${upload.fileName} to Google Drive.`);
+      setDriveBusy(false);
+    } catch {
+      setDriveError('Network error while connecting to Google Drive.');
       setDriveBusy(false);
     }
   };
@@ -197,8 +248,8 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
   return (
     <ModalSheet open={open} onClose={onClose} title="Backup & export" maxWidthClass="max-w-[500px]">
       <div className="flex flex-col gap-4">
-        {/* Google Drive backup card with REAL Google Drive logo & permission consent */}
-        <section className="rounded-[24px] bg-[#F7F7F5] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col gap-4">
+        {/* Google Drive backup card with official multi-color Google Drive triangle */}
+        <section className="rounded-[24px] bg-[#F5F8FC] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col gap-4">
           <div className="flex items-start gap-3.5">
             <ServiceLogo name="Google Drive" size="lg" />
             <div className="min-w-0 flex-1">
@@ -206,7 +257,7 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
                 Google Drive backup
               </h3>
               <p className="text-[12px] text-[#71717A] dark:text-[#9E9EA7] mt-0.5 leading-relaxed">
-                Grants Rune permission to save only its own backup JSON file (`drive.file`). We never read your other Drive files.
+                Approve one-time access so Rune can save its own backup JSON file to your Google Drive. Rune never reads your other files.
               </p>
             </div>
           </div>
@@ -220,6 +271,12 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
             </div>
           )}
 
+          {driveNotice && (
+            <p className="text-xs font-medium text-[#37577A] dark:text-[#8FB4D9] leading-snug" role="status">
+              {driveNotice}
+            </p>
+          )}
+
           {driveError && (
             <p className="text-xs font-medium text-rose-500 leading-snug" role="alert">
               {driveError}
@@ -230,12 +287,12 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
             type="button"
             disabled={driveBusy}
             onClick={handleGoogleDriveBackup}
-            className="w-full h-11 rounded-full bg-[#111113] text-white dark:bg-[#FFB800] dark:text-[#0A0A0C] text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full h-11 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-colors"
           >
             {driveBusy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Connecting to Drive…
+                Requesting Drive access…
               </>
             ) : (
               <>
@@ -247,14 +304,14 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
         </section>
 
         {/* Real local backup & export actions */}
-        <section className="rounded-[24px] bg-[#F7F7F5] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] divide-y divide-black/[0.06] dark:divide-white/[0.07] overflow-hidden">
+        <section className="rounded-[24px] bg-[#F5F8FC] dark:bg-[#14141B] border border-black/[0.06] dark:border-white/[0.08] overflow-hidden">
           <button
             type="button"
             onClick={handleDownloadJson}
             className="w-full px-4 py-3.5 flex items-center gap-3 text-left hover:bg-black/[0.03] dark:hover:bg-white/[0.04] cursor-pointer"
           >
             <span className="w-9 h-9 rounded-xl bg-white dark:bg-[#1F1F28] inline-flex items-center justify-center shrink-0">
-              <Download className="w-4 h-4 text-[#FFB800]" />
+              <Download className="w-4 h-4 text-[#37577A] dark:text-[#8FB4D9]" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-semibold">Download JSON backup</p>

@@ -9,7 +9,7 @@ interface RuneMarkProps {
 
 /**
  * Original geometric Rune brand emblem harmonized with the existing
- * warm ink (#18181B), obsidian, and vibrant orange (#FFB800) palette.
+ * warm ink (#18181B), obsidian, and vibrant orange (#37577A) palette.
  */
 export const RuneMark: React.FC<RuneMarkProps> = ({
   size = 'md',
@@ -32,7 +32,7 @@ export const RuneMark: React.FC<RuneMarkProps> = ({
     <span
       className={`${dims} inline-flex items-center justify-center shrink-0 overflow-hidden rounded-[26%] ${
         variant === 'badge'
-          ? 'shadow-[0_6px_18px_rgba(249,115,22,0.22)]'
+          ? 'shadow-[0_6px_18px_rgba(55,87,122,0.22)]'
           : ''
       } ${invert ? 'ring-1 ring-white/20' : ''} ${className}`}
     >
@@ -72,13 +72,13 @@ export const RuneCompanion: React.FC<RuneCompanionProps> = ({
     >
       <defs>
         <radialGradient id="rc-body" cx="35%" cy="28%" r="74%">
-          <stop offset="0%" stopColor="#FFE17D" />
-          <stop offset="55%" stopColor="#FFB800" />
-          <stop offset="100%" stopColor="#E08B00" />
+          <stop offset="0%" stopColor="#9BBAD6" />
+          <stop offset="55%" stopColor="#37577A" />
+          <stop offset="100%" stopColor="#243C5A" />
         </radialGradient>
         <radialGradient id="rc-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFB800" stopOpacity={onDark ? '0.32' : '0.26'} />
-          <stop offset="100%" stopColor="#FFB800" stopOpacity="0" />
+          <stop offset="0%" stopColor="#37577A" stopOpacity={onDark ? '0.32' : '0.26'} />
+          <stop offset="100%" stopColor="#37577A" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="rc-gloss" x1="28" y1="22" x2="62" y2="56" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.58" />
@@ -100,9 +100,9 @@ export const RuneCompanion: React.FC<RuneCompanionProps> = ({
       />
 
       {/* Little sparkle stars */}
-      <path d="M18 28L19.5 32.5L24 34L19.5 35.5L18 40L16.5 35.5L12 34L16.5 32.5L18 28Z" fill="#FFB800" />
-      <path d="M77 20L78 23L81 24L78 25L77 28L76 25L73 24L76 23L77 20Z" fill="#FBBF24" />
-      <circle cx="79" cy="60" r="2.8" fill="#F59E0B" fillOpacity="0.65" />
+      <path d="M18 28L19.5 32.5L24 34L19.5 35.5L18 40L16.5 35.5L12 34L16.5 32.5L18 28Z" fill="#37577A" />
+      <path d="M77 20L78 23L81 24L78 25L77 28L76 25L73 24L76 23L77 20Z" fill="#8FB4D9" />
+      <circle cx="79" cy="60" r="2.8" fill="#4F7296" fillOpacity="0.65" />
 
       {/* Cute rounded squircle buddy */}
       <rect x="20" y="22" width="56" height="52" rx="26" fill="url(#rc-body)" />

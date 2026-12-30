@@ -332,7 +332,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                 fallbackBg="#18181B"
                 fallbackFg="#FFFFFF"
               />
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#FFB800] text-[#0A0A0C] ring-[3px] ring-white dark:ring-[#0D0D12] inline-flex items-center justify-center shadow-xs">
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#37577A] text-white ring-[3px] ring-white dark:ring-[#0D0D12] inline-flex items-center justify-center shadow-xs">
                 <Camera className="w-3 h-3" strokeWidth={2.5} />
               </span>
             </button>
@@ -414,7 +414,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     title={svc.name}
                     aria-label={svc.name}
                     className={`shrink-0 rounded-[14px] p-0.5 transition-all cursor-pointer ${
-                      active ? 'ring-2 ring-[#FFB800]' : 'opacity-75 hover:opacity-100'
+                      active ? 'ring-2 ring-[#37577A]' : 'opacity-75 hover:opacity-100'
                     }`}
                   >
                     <ServiceLogo name={svc.name} size="md" />
@@ -448,7 +448,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                       <motion.span
                         layoutId="sub-cycle-pill"
                         transition={{type: 'spring', stiffness: 460, damping: 32}}
-                        className="absolute inset-0 rounded-full bg-[#FFB800]"
+                        className="absolute inset-0 rounded-full bg-[#37577A]"
                       />
                     )}
                     <span className="relative z-10">{opt}</span>
@@ -548,7 +548,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     <span
                       className={`w-9 h-9 rounded-xl shrink-0 inline-flex items-center justify-center transition-colors ${
                         active
-                          ? 'bg-[#FFB800] text-[#0A0A0C]'
+                          ? 'bg-[#37577A] text-white'
                           : 'bg-black/[0.06] dark:bg-white/[0.08] text-[#111113] dark:text-white'
                       }`}
                     >
@@ -581,7 +581,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
                     <span
                       className={`w-5 h-5 rounded-full shrink-0 inline-flex items-center justify-center transition-all ${
                         active
-                          ? 'bg-[#FFB800] text-[#0A0A0C]'
+                          ? 'bg-[#37577A] text-white'
                           : 'border border-black/15 dark:border-white/20'
                       }`}
                       aria-hidden="true"
@@ -627,7 +627,7 @@ export const SubscriptionModal: React.FC<SubscriptionModalProps> = ({
           <motion.button
             type="submit"
             whileTap={{scale: 0.97}}
-            className="flex-1 h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold transition-colors cursor-pointer"
+            className="flex-1 h-12 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-[15px] font-bold transition-colors cursor-pointer"
           >
             {initialSub ? 'Save changes' : 'Add subscription'}
           </motion.button>

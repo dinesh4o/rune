@@ -18,6 +18,7 @@ import {
   Pencil,
   Repeat,
   Settings,
+  Shield,
   Users,
 } from 'lucide-react';
 import type {TabId, UserProfile} from '../types';
@@ -27,6 +28,8 @@ interface ProfileMenuSheetProps {
   onClose: () => void;
   profile: UserProfile;
   familyName: string;
+  isFounder?: boolean;
+  onOpenFounderConsole?: () => void;
   onUpdateProfile?: (patch: Partial<UserProfile>) => void;
   onOpenCloudBackup: () => void;
   onNavigate: (tab: TabId) => void;
@@ -61,7 +64,7 @@ const MenuRow: React.FC<MenuRowProps> = ({
     <span
       className={`w-10 h-10 rounded-[14px] shrink-0 inline-flex items-center justify-center ${
         accentIcon
-          ? 'bg-[#FFF6D6] text-[#B45309] dark:bg-[#2A220A] dark:text-[#FFB800]'
+          ? 'bg-[#EBF1F6] text-[#2B4666] dark:bg-[#162333] dark:text-[#8FB4D9]'
           : 'bg-[#F3F3EF] text-[#111113] dark:bg-[#1B1B23] dark:text-[#E4E4E7]'
       }`}
     >
@@ -88,6 +91,8 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
   open,
   onClose,
   profile,
+  isFounder = false,
+  onOpenFounderConsole,
   onUpdateProfile,
   onOpenCloudBackup,
   onNavigate,
@@ -147,7 +152,7 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end lg:items-start justify-center lg:justify-start p-0 lg:p-4"
+          className="fixed inset-0 z-50 flex items-end lg:items-start justify-center lg:justify-end p-0 lg:pt-16 lg:pr-6"
           role="dialog"
           aria-modal="true"
           aria-label="Account menu"
@@ -164,7 +169,7 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
             className="absolute inset-0 bg-black/50 lg:bg-black/20 dark:bg-black/65 lg:dark:bg-black/45 backdrop-blur-[6px] lg:backdrop-blur-[2px]"
           />
 
-          {/* Mobile: draggable bottom sheet · Desktop: anchored clean popover menu beside sidebar */}
+          {/* Mobile: draggable bottom sheet · Desktop: anchored top-right popover */}
           <motion.div
             key="profile-sheet-panel"
             initial={{y: '100%', opacity: 0.9}}
@@ -182,7 +187,7 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
                 onClose();
               }
             }}
-            className="relative z-10 w-full lg:w-[360px] lg:ml-[240px] lg:mt-2 max-h-[88dvh] lg:max-h-[calc(100dvh-2rem)] flex flex-col rounded-t-[34px] lg:rounded-[26px] bg-[#F7F7F5] dark:bg-[#0D0D12] text-[#111113] dark:text-[#FAFAFA] border-t lg:border border-black/[0.08] dark:border-white/[0.1] shadow-[0_-18px_60px_rgba(0,0,0,0.3)] lg:shadow-[0_24px_70px_rgba(0,0,0,0.22)] dark:lg:shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden"
+            className="relative z-10 w-full lg:w-[360px] max-h-[88dvh] lg:max-h-[calc(100dvh-5.5rem)] flex flex-col rounded-t-[34px] lg:rounded-[26px] bg-[#F5F8FC] dark:bg-[#0D0D12] text-[#111113] dark:text-[#FAFAFA] border-t lg:border border-black/[0.08] dark:border-white/[0.1] shadow-[0_-18px_60px_rgba(0,0,0,0.3)] lg:shadow-[0_24px_70px_rgba(0,0,0,0.22)] dark:lg:shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden"
           >
             {/* Dedicated draggable handle & header bar */}
             <div
@@ -224,12 +229,12 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-12 -right-10 w-36 h-36 rounded-full"
                   style={{
-                    background: 'radial-gradient(circle, rgba(255,184,0,0.28) 0%, transparent 72%)',
+                    background: 'radial-gradient(circle, rgba(79,114,150,0.28) 0%, transparent 72%)',
                     filter: 'blur(20px)',
                   }}
                 />
                 <div className="relative z-10 flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-full bg-[#FFB800] text-[#0A0A0C] font-display font-bold text-base shrink-0 inline-flex items-center justify-center shadow-[0_6px_20px_rgba(255,184,0,0.3)]">
+                  <div className="w-12 h-12 rounded-full bg-[#37577A] text-white font-display font-bold text-base shrink-0 inline-flex items-center justify-center shadow-[0_6px_20px_rgba(79,114,150,0.3)]">
                     {initials || 'R'}
                   </div>
                   <div className="min-w-0 flex-1">
@@ -264,7 +269,7 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
                       onChange={(e) => setNameDraft(e.target.value)}
                       placeholder="Display name"
                       aria-label="Display name"
-                      className="w-full h-10 px-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.1] focus:border-[#FFB800] text-[13px] text-white placeholder:text-white/40 focus:outline-none"
+                      className="w-full h-10 px-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.1] focus:border-[#37577A] text-[13px] text-white placeholder:text-white/40 focus:outline-none"
                     />
                     <input
                       type="email"
@@ -272,17 +277,40 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
                       onChange={(e) => setEmailDraft(e.target.value)}
                       placeholder="Email"
                       aria-label="Email"
-                      className="w-full h-10 px-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.1] focus:border-[#FFB800] text-[13px] text-white placeholder:text-white/40 focus:outline-none"
+                      className="w-full h-10 px-3.5 rounded-2xl bg-white/[0.08] border border-white/[0.1] focus:border-[#37577A] text-[13px] text-white placeholder:text-white/40 focus:outline-none"
                     />
                     <button
                       type="submit"
-                      className="h-10 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[13px] font-bold cursor-pointer"
+                      className="h-10 rounded-full bg-[#37577A] text-white text-[13px] font-bold cursor-pointer"
                     >
                       Save profile
                     </button>
                   </form>
                 )}
               </div>
+
+              {/* Hidden Founder Console — strictly visible to contactx2savesd@gmail.com only */}
+              {isFounder && onOpenFounderConsole && (
+                <div className="shrink-0 rounded-[24px] bg-[#14243A] text-white border border-white/[0.1] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenFounderConsole();
+                    }}
+                    className="w-full px-4 py-3.5 flex items-center gap-3.5 text-left hover:bg-white/[0.08] transition-colors cursor-pointer"
+                  >
+                    <span className="w-10 h-10 rounded-[14px] bg-white/15 inline-flex items-center justify-center shrink-0">
+                      <Shield className="w-[18px] h-[18px]" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[14px] font-bold leading-snug">Founder Console</p>
+                      <p className="text-xs text-white/65 truncate mt-0.5">Users, tiers &amp; database tools</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 opacity-70" />
+                  </button>
+                </div>
+              )}
 
               {/* Cloud Backup Launcher */}
               <div className="shrink-0 rounded-[24px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-white/[0.07] overflow-hidden">

@@ -26,7 +26,7 @@ import {
   getTodayISO,
 } from './utils/finance';
 import {resolveTransactionMember} from './utils/familyHelpers';
-import {FONT_SCALE_PX, clearAppState, loadAppState, saveAppState} from './utils/storage';
+import {FONT_SCALE_PX, clearAppState, loadAppState, purgeLegacySeedData, saveAppState} from './utils/storage';
 import {supabase} from './lib/supabase';
 import {
   deleteCloudRow,
@@ -40,6 +40,7 @@ import {
 } from './services/supabaseSync';
 import {AccountModal} from './components/AccountModal';
 import {CloudBackupSheet} from './components/CloudBackupSheet';
+import {FounderConsoleSheet, isFounderEmail} from './components/FounderConsoleSheet';
 import {DesktopSidebar, MobileBottomDock} from './components/Navigation';
 import {ProfileMenuSheet} from './components/ProfileMenuSheet';
 import {SplashScreen} from './components/SplashScreen';
@@ -86,6 +87,7 @@ export default function App() {
   const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cloudBackupOpen, setCloudBackupOpen] = useState(false);
+  const [founderOpen, setFounderOpen] = useState(false);
   const [cardTrayOpen, setCardTrayOpen] = useState(false);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [selectedTxJustAdded, setSelectedTxJustAdded] = useState(false);
@@ -214,14 +216,21 @@ export default function App() {
     };
   }, []);
 
-  // Desktop quick shortcut ('n' for new entry)
+  // Desktop quick shortcuts ('n' for new entry, Ctrl/Cmd+Shift+F for Founder Console)
   useEffect(() => {
     if (!state.profile.signedIn || !state.profile.onboardingComplete) return;
     const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f') {
+        if (isFounderEmail(state.profile.email)) {
+          e.preventDefault();
+          setFounderOpen((v) => !v);
+        }
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key === 'n' && !txModalOpen && !subModalOpen && !accountModalOpen && !menuOpen) {
+      if (e.key === 'n' && !txModalOpen && !subModalOpen && !accountModalOpen && !menuOpen && !founderOpen) {
         e.preventDefault();
         setEditingTx(null);
         setTxDefaultType('expense');
@@ -231,7 +240,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state.profile.signedIn, state.profile.onboardingComplete, txModalOpen, subModalOpen, accountModalOpen, menuOpen]);
+  }, [state.profile.signedIn, state.profile.onboardingComplete, state.profile.email, txModalOpen, subModalOpen, accountModalOpen, menuOpen, founderOpen]);
 
   const workspace = state.settings.activeWorkspace;
   const hasFamilyPlan = state.profile.plan === 'family';
@@ -241,7 +250,7 @@ export default function App() {
   const ownTransactions = useMemo(
     () =>
       state.transactions.filter(
-        (t) => !t.workspace || t.workspace === 'personal' || t.memberId === 'mem-maya',
+        (t) => !t.workspace || t.workspace === 'personal',
       ),
     [state.transactions],
   );
@@ -485,7 +494,6 @@ export default function App() {
         subscriptionId: sub.id,
         workspace: sub.sharedWithFamily ? 'family' : 'personal',
         sharedWithFamily: Boolean(sub.sharedWithFamily),
-        memberId: 'mem-maya',
         note: `Recurring ${sub.cycle} payment`,
       };
       const nextDate = advanceBillingDate(sub.nextBillingDate, sub.cycle);
@@ -794,9 +802,22 @@ export default function App() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <main className="flex-1 min-w-0 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 pt-3 lg:pt-9 pb-[74px] lg:pb-12 overflow-x-clip">
+        {/* Desktop fixed top-right profile button */}
+        <div className="hidden lg:flex fixed top-4 right-6 z-30 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open account menu"
+            title={state.profile.name || 'Account'}
+            className="w-10 h-10 rounded-full bg-white dark:bg-[#141A24] border border-black/[0.08] dark:border-white/[0.12] text-[#2B4666] dark:text-[#8FB4D9] text-xs font-bold inline-flex items-center justify-center shadow-[0_6px_20px_rgba(20,36,58,0.1)] hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+          >
+            {profileInitials || 'R'}
+          </button>
+        </div>
+
+        <main className="flex-1 min-w-0 w-full max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 lg:pr-20 pt-3 lg:pt-9 pb-[74px] lg:pb-12 overflow-x-clip">
           {!isOnline && (
-            <div className="mb-4 rounded-2xl bg-[#FFF8EB] dark:bg-[#2B2110] text-[#92400E] dark:text-[#FBBF24] px-4 py-2.5 text-xs font-medium inline-flex items-center gap-2">
+            <div className="mb-4 rounded-2xl bg-[#EBF1F6] dark:bg-[#162333] text-[#92400E] dark:text-[#8FB4D9] px-4 py-2.5 text-xs font-medium inline-flex items-center gap-2">
               <WifiOff className="w-3.5 h-3.5 shrink-0" />
               Offline mode — changes are saved locally on this device.
             </div>
@@ -971,6 +992,8 @@ export default function App() {
         onClose={() => setMenuOpen(false)}
         profile={state.profile}
         familyName={state.family.name}
+        isFounder={isFounderEmail(state.profile.email)}
+        onOpenFounderConsole={() => setFounderOpen(true)}
         onUpdateProfile={(patch) => {
           handleUpdateProfile(patch);
           if (patch.name) handleUpdateSettings({userName: patch.name});
@@ -979,6 +1002,19 @@ export default function App() {
         onOpenCloudBackup={() => setCloudBackupOpen(true)}
         onNavigate={setActiveTab}
         onSignOut={handleSignOut}
+      />
+
+      <FounderConsoleSheet
+        open={founderOpen}
+        currentEmail={state.profile.email}
+        currentPlan={state.profile.plan}
+        onClose={() => setFounderOpen(false)}
+        onChangeLocalPlan={(plan) => {
+          handleUpdateProfile({plan});
+          notify(`Plan updated to ${plan === 'pro' ? 'Individual' : plan}.`);
+        }}
+        onPurgeLocalSeed={() => setState((prev) => purgeLegacySeedData(prev))}
+        onNotify={notify}
       />
 
       <TransactionModal

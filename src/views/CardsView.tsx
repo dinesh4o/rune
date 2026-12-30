@@ -64,7 +64,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
         <button
           type="button"
           onClick={onOpenAddAccount}
-          className="h-10 px-4 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="h-10 px-4 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           Add account
@@ -73,7 +73,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
 
       {!current ? (
         <section className="rounded-[30px] bg-white dark:bg-[#111116] border border-black/[0.06] dark:border-[#232329] px-6 py-16 flex flex-col items-center text-center">
-          <div className="w-16 h-16 rounded-[22px] bg-[#FFF6D6] dark:bg-[#2A220A] text-[#B45309] dark:text-[#FFB800] inline-flex items-center justify-center mb-4">
+          <div className="w-16 h-16 rounded-[22px] bg-[#EBF1F6] dark:bg-[#162333] text-[#2B4666] dark:text-[#8FB4D9] inline-flex items-center justify-center mb-4">
             <Plus className="w-7 h-7" strokeWidth={2.4} />
           </div>
           <h2 className="font-display text-2xl font-bold tracking-[-0.025em]">
@@ -85,7 +85,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
           <button
             type="button"
             onClick={onOpenAddAccount}
-            className="mt-6 h-11 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="mt-6 h-11 px-6 rounded-full bg-[#37577A] hover:bg-[#4F7296] text-white text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
             Add your first card
@@ -161,7 +161,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
                 onClick={() => onToggleFreeze(current.id)}
                 className={`h-11 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   current.frozen
-                    ? 'bg-[#FFB800] text-[#0A0A0C] hover:bg-[#FFC426]'
+                    ? 'bg-[#37577A] text-white hover:bg-[#4F7296]'
                     : 'bg-[#F3F3EF] dark:bg-[#1E1E24] text-[#18181B] dark:text-[#FAFAFA] hover:bg-[#E7E7E1] dark:hover:bg-[#2A2A32]'
                 }`}
               >
@@ -234,7 +234,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
                 onClick={() => setActiveIndex(idx)}
                 className={`rounded-[20px] p-1 text-left transition-all cursor-pointer ${
                   idx === safeIndex
-                    ? 'ring-2 ring-[#FFB800] ring-offset-2 ring-offset-[#F7F7F5] dark:ring-offset-[#0A0A0C]'
+                    ? 'ring-2 ring-[#37577A] ring-offset-2 ring-offset-[#F7F7F5] dark:ring-offset-[#0A0A0C]'
                     : 'opacity-85 hover:opacity-100'
                 }`}
               >

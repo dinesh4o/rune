@@ -36,67 +36,25 @@ export function createDefaultNotifications(): NotificationPrefs {
 
 export function createDefaultProfile(): UserProfile {
   return {
-    name: 'Maya Lin',
-    email: 'maya@example.com',
-    role: 'Owner',
+    name: 'You',
+    email: '',
+    role: 'Member',
     signedIn: false,
-    emailVerified: true,
+    emailVerified: false,
     onboardingComplete: false,
     plan: 'free',
   };
 }
 
-export function createDefaultFamily(referenceDate: Date = new Date()): FamilyWorkspace {
+export function createDefaultFamily(_referenceDate: Date = new Date()): FamilyWorkspace {
   return {
-    name: 'Lin Household',
-    inviteCode: 'RUNE-4829',
-    monthlyBudget: 4200,
-    privacyDefault: 'private',
-    members: [
-      {
-        id: 'mem-maya',
-        name: 'Maya Lin',
-        email: 'maya@example.com',
-        role: 'Owner',
-        monthlyContribution: 2400,
-        monthlySpend: 1384.2,
-        sharePersonal: false,
-      },
-      {
-        id: 'mem-sam',
-        name: 'Sam Patel',
-        email: 'sam@example.com',
-        role: 'Admin',
-        monthlyContribution: 1800,
-        monthlySpend: 862.4,
-        sharePersonal: false,
-      },
-    ],
-    invites: [
-      {
-        id: 'inv-1',
-        email: 'arjun@example.com',
-        role: 'Member',
-        sentAt: shiftDate(referenceDate, -2),
-        status: 'pending',
-      },
-    ],
-    goals: [
-      {
-        id: 'goal-holiday',
-        name: 'Summer Family Trip',
-        target: 4500,
-        saved: 2850,
-        targetDate: monthDate(referenceDate, 5, 1),
-      },
-      {
-        id: 'goal-buffer',
-        name: 'Household Emergency Fund',
-        target: 10000,
-        saved: 6400,
-        targetDate: monthDate(referenceDate, 10, 1),
-      },
-    ],
+    name: 'Family',
+    inviteCode: 'RUNE-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+    monthlyBudget: 0,
+    privacyDefault: 'shared',
+    members: [],
+    invites: [],
+    goals: [],
   };
 }
 

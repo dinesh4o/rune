@@ -92,7 +92,7 @@ const BRANDS: Array<{
     key: 'gdrive',
     match: ['google drive', 'drive', 'gdrive'],
     label: 'Google Drive',
-    logoSrc: '/logos/gdrive.png',
+    logoSrc: '/logos/googledrive-mark.svg',
     bg: '#FFFFFF',
     padded: true,
   },

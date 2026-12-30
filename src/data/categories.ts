@@ -66,10 +66,10 @@ export const CATEGORIES: Record<CategoryId, CategoryMeta> = {
     id: 'utilities',
     label: 'Utilities',
     defaultType: 'expense',
-    tintLight: '#FFF8EB',
+    tintLight: '#EBF1F6',
     tintDark: '#2B2110',
-    inkLight: '#B45309',
-    inkDark: '#FBBF24',
+    inkLight: '#2B4666',
+    inkDark: '#8FB4D9',
     barColor: '#D97706',
   },
   entertainment: {
