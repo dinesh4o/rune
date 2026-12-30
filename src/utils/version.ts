@@ -1,17 +1,27 @@
-export const CURRENT_APP_VERSION = '1.2.2';
-export const CURRENT_NATIVE_VERSION = '1.2.2';
+export const CURRENT_APP_VERSION = '1.2.3';
+export const CURRENT_NATIVE_VERSION = '1.2.3';
 export const VERSION_ENDPOINT = 'https://rune-expense-tracker.vercel.app/version.json';
 export const DEFAULT_RELEASE_URL = 'https://github.com/dinesh4o/rune/releases/latest';
 
 export interface OtaConfig {
   version: string;
   nativeVersion?: string;
+  apkUrl?: string;
   notes?: string;
   releaseUrl?: string;
   enabled?: boolean;
   forceUpdate?: boolean;
   updatedAt?: string;
   updatedBy?: string;
+}
+
+/** Direct binary APK URL so the in-app Update Wall downloads without opening GitHub web pages. */
+export function resolveDirectApkUrl(cfg?: OtaConfig | null): string {
+  if (cfg?.apkUrl && cfg.apkUrl.startsWith('https://') && cfg.apkUrl.endsWith('.apk')) {
+    return cfg.apkUrl;
+  }
+  const ver = (cfg?.nativeVersion || cfg?.version || CURRENT_NATIVE_VERSION).replace(/^v/i, '').trim();
+  return `https://github.com/dinesh4o/rune/releases/download/v${ver}/rune-v${ver}-android.apk`;
 }
 
 /** Compare semver strings like "1.2.0" vs "1.1.1". Returns >0 if a > b, <0 if a < b, 0 if equal. */

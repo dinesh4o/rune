@@ -157,37 +157,37 @@ export const ProfileMenuSheet: React.FC<ProfileMenuSheetProps> = ({
           aria-modal="true"
           aria-label="Account menu"
         >
-          {/* Live drag-reactive dimmed blurred backdrop (subtle on desktop) */}
+          {/* Smooth GPU-fast dimmed backdrop (removed heavy blur that lagged Android WebView!) */}
           <motion.div
             key="profile-sheet-backdrop"
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
-            transition={{duration: 0.2}}
-            style={{opacity: backdropOpacity}}
+            transition={{duration: 0.16, ease: 'easeOut'}}
+            style={{opacity: backdropOpacity, willChange: 'opacity'}}
             onClick={onClose}
-            className="absolute inset-0 bg-black/50 lg:bg-black/20 dark:bg-black/65 lg:dark:bg-black/45 backdrop-blur-[6px] lg:backdrop-blur-[2px]"
+            className="absolute inset-0 bg-black/48 lg:bg-black/20 dark:bg-black/68 lg:dark:bg-black/45"
           />
 
           {/* Mobile: draggable bottom sheet · Desktop: anchored top-right popover */}
           <motion.div
             key="profile-sheet-panel"
-            initial={{y: '100%', opacity: 0.9}}
-            animate={{y: 0, opacity: 1}}
-            exit={{y: '100%', opacity: 0.8}}
-            transition={{type: 'spring', stiffness: 400, damping: 36, mass: 0.85}}
+            initial={{y: '100%'}}
+            animate={{y: 0}}
+            exit={{y: '100%'}}
+            transition={{type: 'spring', stiffness: 460, damping: 38, mass: 0.72}}
             drag="y"
             dragListener={false}
             dragControls={dragControls}
             dragConstraints={{top: 0, bottom: 0}}
             dragElastic={{top: 0.04, bottom: 0.85}}
-            style={{y}}
+            style={{y, willChange: 'transform'}}
             onDragEnd={(_, info) => {
-              if (info.offset.y > 110 || info.velocity.y > 420) {
+              if (info.offset.y > 100 || info.velocity.y > 400) {
                 onClose();
               }
             }}
-            className="relative z-10 w-full lg:w-[360px] max-h-[88dvh] lg:max-h-[calc(100dvh-5.5rem)] flex flex-col rounded-t-[34px] lg:rounded-[26px] bg-[#F7F7F5] dark:bg-[#0D0D12] text-[#111113] dark:text-[#FAFAFA] border-t lg:border border-black/[0.08] dark:border-white/[0.1] shadow-[0_-18px_60px_rgba(0,0,0,0.3)] lg:shadow-[0_24px_70px_rgba(0,0,0,0.22)] dark:lg:shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden"
+            className="relative z-10 w-full lg:w-[360px] max-h-[88dvh] lg:max-h-[calc(100dvh-5.5rem)] flex flex-col rounded-t-[34px] lg:rounded-[26px] bg-[#F7F7F5] dark:bg-[#0D0D12] text-[#111113] dark:text-[#FAFAFA] border-t lg:border border-black/[0.08] dark:border-white/[0.1] shadow-[0_-12px_36px_rgba(0,0,0,0.22)] lg:shadow-[0_24px_70px_rgba(0,0,0,0.22)] dark:lg:shadow-[0_24px_70px_rgba(0,0,0,0.65)] overflow-hidden"
           >
             {/* Dedicated draggable handle & header bar */}
             <div

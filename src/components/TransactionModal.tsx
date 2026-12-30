@@ -545,18 +545,18 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
           aria-modal="true"
           aria-label={initialTransaction ? 'Edit entry' : type === 'income' ? 'Add income' : 'Add expense'}
         >
-          {/* Live drag-reactive backdrop */}
+          {/* Smooth GPU-fast backdrop (removed full-screen blur-md that caused tap lag on Android!) */}
           <motion.div
             key="tx-sheet-backdrop"
             initial={{opacity: 0}}
             animate={{opacity: 1}}
             exit={{opacity: 0}}
-            transition={{duration: 0.22}}
-            style={{opacity: backdropOpacity}}
+            transition={{duration: 0.16, ease: 'easeOut'}}
+            style={{opacity: backdropOpacity, willChange: 'opacity'}}
             onClick={() => {
               if (phase === 'idle' || phase === 'done') onClose();
             }}
-            className="absolute inset-0 bg-black/45 dark:bg-black/75 backdrop-blur-md"
+            className="absolute inset-0 bg-black/48 dark:bg-black/76"
           />
 
           {/* Single-screen draggable sheet with integrated Frost Lift-to-Add aurora */}
@@ -566,7 +566,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             initial={{y: '100%'}}
             animate={{y: 0}}
             exit={{y: '100%'}}
-            transition={{type: 'spring', stiffness: 360, damping: 35, mass: 0.9}}
+            transition={{type: 'spring', stiffness: 450, damping: 38, mass: 0.72}}
             drag={phase === 'idle' || phase === 'done' ? 'y' : false}
             dragListener={false}
             dragControls={dragControls}
@@ -574,6 +574,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             dragElastic={{top: 0.03, bottom: 0.85}}
             style={{
               y: sheetY,
+              willChange: 'transform',
               boxShadow: isAuraActive
                 ? isDark
                   ? `inset 0 0 0 1.5px rgba(${frost.glowRgb}, 0.85), inset 0 0 28px rgba(${frost.glowRgb}, 0.52), inset 0 0 72px rgba(${frost.secondaryRgb}, 0.34)`

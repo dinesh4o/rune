@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
-import {ArrowLeft, Banknote, Check, CreditCard, Landmark, Wallet} from 'lucide-react';
+import {ArrowLeft, Banknote, Check, CreditCard, Landmark, Trash2, Wallet} from 'lucide-react';
 import {CURRENCIES} from '../data/categories';
 import type {Account, AccountTheme, CurrencyCode, WorkspaceMode} from '../types';
 import {CardVisual} from './CardVisual';
@@ -11,7 +11,9 @@ interface AccountModalProps {
   onClose: () => void;
   currency: CurrencyCode;
   defaultWorkspace?: WorkspaceMode;
-  onSave: (account: Omit<Account, 'id'>) => void;
+  initialAccount?: Account | null;
+  onSave: (account: Omit<Account, 'id'>, existingId?: string) => void;
+  onDelete?: (accountId: string) => void;
 }
 
 const KINDS: Array<{
@@ -41,8 +43,11 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   onClose,
   currency,
   defaultWorkspace = 'personal',
+  initialAccount,
   onSave,
+  onDelete,
 }) => {
+  const isEditing = Boolean(initialAccount);
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [kind, setKind] = useState<Account['kind']>('Debit');
@@ -52,21 +57,34 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [openingBalance, setOpeningBalance] = useState('');
   const [monthlyLimit, setMonthlyLimit] = useState('');
   const [theme, setTheme] = useState<AccountTheme>('sky');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    setStep(1);
     setDirection(1);
-    setKind('Debit');
-    setName('');
-    setNetwork('Visa');
-    setLast4('');
-    setOpeningBalance('');
-    setMonthlyLimit('');
-    setTheme('sky');
+    setConfirmDelete(false);
     setError('');
-  }, [open]);
+    if (initialAccount) {
+      setStep(2);
+      setKind(initialAccount.kind);
+      setName(initialAccount.name);
+      setNetwork(initialAccount.network === 'Cash' ? 'Visa' : initialAccount.network);
+      setLast4(initialAccount.last4 === '0000' ? '' : initialAccount.last4);
+      setOpeningBalance(String(initialAccount.openingBalance ?? 0));
+      setMonthlyLimit(initialAccount.monthlyLimit ? String(initialAccount.monthlyLimit) : '');
+      setTheme(initialAccount.theme);
+    } else {
+      setStep(1);
+      setKind('Debit');
+      setName('');
+      setNetwork('Visa');
+      setLast4('');
+      setOpeningBalance('');
+      setMonthlyLimit('');
+      setTheme('sky');
+    }
+  }, [open, initialAccount]);
 
   const go = (next: number) => {
     setError('');
@@ -103,16 +121,20 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const handleFinish = () => {
     const bal = openingBalance.trim() === '' ? 0 : Number(openingBalance);
     const limitNum = monthlyLimit.trim() ? Number(monthlyLimit) : undefined;
-    onSave({
-      name: name.trim() || `${kind} Account`,
-      kind,
-      network: kind === 'Cash' ? 'Cash' : network,
-      last4: kind === 'Cash' ? '0000' : last4.replace(/\D/g, '').slice(-4).padStart(4, '0'),
-      openingBalance: Math.round(bal * 100) / 100,
-      theme,
-      monthlyLimit: limitNum && Number.isFinite(limitNum) && limitNum > 0 ? limitNum : undefined,
-      workspace: defaultWorkspace,
-    });
+    onSave(
+      {
+        name: name.trim() || `${kind} Account`,
+        kind,
+        network: kind === 'Cash' ? 'Cash' : network,
+        last4: kind === 'Cash' ? '0000' : last4.replace(/\D/g, '').slice(-4).padStart(4, '0'),
+        openingBalance: Math.round(bal * 100) / 100,
+        theme,
+        frozen: initialAccount?.frozen,
+        monthlyLimit: limitNum && Number.isFinite(limitNum) && limitNum > 0 ? limitNum : undefined,
+        workspace: initialAccount?.workspace ?? defaultWorkspace,
+      },
+      initialAccount?.id,
+    );
     onClose();
   };
 
@@ -136,7 +158,12 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   ];
 
   return (
-    <ModalSheet open={open} onClose={onClose} title="Add card or wallet" maxWidthClass="max-w-[520px]">
+    <ModalSheet
+      open={open}
+      onClose={onClose}
+      title={isEditing ? 'Edit card or wallet' : 'Add card or wallet'}
+      maxWidthClass="max-w-[520px]"
+    >
       <div className="flex flex-col gap-5">
         {/* Progress bar & Back */}
         <div className="flex items-center gap-3">
@@ -370,8 +397,44 @@ export const AccountModal: React.FC<AccountModalProps> = ({
           onClick={handleNext}
           className="w-full h-12 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[15px] font-bold cursor-pointer transition-colors"
         >
-          {step === TOTAL_STEPS ? 'Add card' : 'Continue'}
+          {step === TOTAL_STEPS ? (isEditing ? 'Save changes' : 'Add card') : 'Continue'}
         </motion.button>
+
+        {isEditing && initialAccount && onDelete && (
+          <div className="pt-1 flex justify-center">
+            {confirmDelete ? (
+              <div className="w-full flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="flex-1 h-10 rounded-full bg-black/[0.06] dark:bg-white/[0.08] text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDelete(initialAccount.id);
+                    onClose();
+                  }}
+                  className="flex-1 h-10 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Confirm delete
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="h-9 px-4 rounded-full text-xs font-semibold text-rose-500 hover:bg-rose-500/10 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete card
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </ModalSheet>
   );

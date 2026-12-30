@@ -4,18 +4,27 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.widget.Toast;
 import androidx.browser.customtabs.CustomTabsIntent;
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
@@ -23,6 +32,8 @@ public class MainActivity extends BridgeActivity {
     private View rootContainer;
     private boolean currentIsDark = false;
     private String pendingAuthUrl = null;
+    private File pendingInstallApk = null;
+    private volatile boolean isDownloadingApk = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,8 +51,6 @@ public class MainActivity extends BridgeActivity {
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
                 boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime()) || ime.bottom > 0;
 
-                // Some Android OEMs (e.g., OxygenOS/ColorOS) already resize the root view for adjustResize.
-                // Subtract any height already consumed by the OS so we never double-pad the keyboard height.
                 int[] loc = new int[2];
                 view.getLocationOnScreen(loc);
                 int rootHeight = view.getRootView() != null ? view.getRootView().getHeight() : 0;
@@ -58,7 +67,6 @@ public class MainActivity extends BridgeActivity {
         // Default to light theme system bars (dark icons on warm light #F7F7F5)
         applySystemBarTheme(false);
 
-        // Expose lightweight native bridge for system bar theming, version reporting, and external OAuth
         if (getBridge() != null && getBridge().getWebView() != null) {
             WebView webView = getBridge().getWebView();
             webView.setBackgroundColor(Color.parseColor("#F7F7F5"));
@@ -87,7 +95,6 @@ public class MainActivity extends BridgeActivity {
         final String query = data.getEncodedQuery();
         final String fragment = data.getEncodedFragment();
 
-        // Clear intent data so config changes never replay a single-use PKCE code
         intent.setData(null);
         pendingAuthUrl = rawUrl;
 
@@ -100,8 +107,6 @@ public class MainActivity extends BridgeActivity {
             String currentUrl = webView.getUrl();
             String quotedUrl = JSONObject.quote(rawUrl);
 
-            // If the live app is already loaded, deliver the callback directly so PKCE code_verifier
-            // in localStorage is preserved without triggering a broken localhost redirect or full reload.
             if (currentUrl != null && currentUrl.startsWith("https://rune-expense-tracker.vercel.app")) {
                 String js = "window.__runePendingAuthUrl = " + quotedUrl + ";"
                     + "window.dispatchEvent(new CustomEvent('rune:oauth-callback', { detail: " + quotedUrl + " }));";
@@ -109,8 +114,6 @@ public class MainActivity extends BridgeActivity {
                 return;
             }
 
-            // Cold start fallback: route onto the live app origin with query/fragment intact.
-            // Clear pendingAuthUrl so React's consumePendingAuthUrl() doesn't double-exchange the single-use code.
             pendingAuthUrl = null;
             StringBuilder target = new StringBuilder(LIVE_APP_ORIGIN);
             if (query != null && !query.isEmpty()) {
@@ -130,6 +133,65 @@ public class MainActivity extends BridgeActivity {
         if (rootContainer != null) {
             ViewCompat.requestApplyInsets(rootContainer);
         }
+        // Automatically resume APK installation right after the user enables "Install unknown apps"
+        if (pendingInstallApk != null && pendingInstallApk.exists()) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                File apkToInstall = pendingInstallApk;
+                pendingInstallApk = null;
+                launchSystemInstaller(apkToInstall);
+            }
+        }
+    }
+
+    private void emitApkProgress(String status, int percent, long downloadedBytes, long totalBytes, String message) {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("status", status);
+            payload.put("percent", percent);
+            payload.put("downloadedBytes", downloadedBytes);
+            payload.put("totalBytes", totalBytes);
+            payload.put("message", message != null ? message : "");
+            final String js = "window.dispatchEvent(new CustomEvent('rune:apk-progress', { detail: " + payload.toString() + " }));";
+            runOnUiThread(() -> {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(js, null);
+                }
+            });
+        } catch (Exception ignored) {
+            // Non-fatal
+        }
+    }
+
+    private void launchSystemInstaller(File apkFile) {
+        runOnUiThread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                    pendingInstallApk = apkFile;
+                    emitApkProgress("permission", 100, apkFile.length(), apkFile.length(),
+                        "Enable 'Allow from this source' for Rune, then return to finish installing.");
+                    Intent settingsIntent = new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())
+                    );
+                    startActivity(settingsIntent);
+                    return;
+                }
+
+                Uri apkUri = FileProvider.getUriForFile(
+                    MainActivity.this,
+                    getPackageName() + ".fileprovider",
+                    apkFile
+                );
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                emitApkProgress("installing", 100, apkFile.length(), apkFile.length(), "Opening installer…");
+                startActivity(installIntent);
+            } catch (Exception e) {
+                emitApkProgress("error", 0, 0, 0, "Could not launch installer: " + e.getMessage());
+            }
+        });
     }
 
     private void applySystemBarTheme(boolean isDark) {
@@ -170,6 +232,107 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void downloadAndInstallApk(String apkUrl) {
+            if (isDownloadingApk) return;
+            if (apkUrl == null || !apkUrl.startsWith("https://")) {
+                emitApkProgress("error", 0, 0, 0, "Invalid update link.");
+                return;
+            }
+            isDownloadingApk = true;
+            emitApkProgress("downloading", 0, 0, 0, "Connecting…");
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                InputStream in = null;
+                FileOutputStream out = null;
+                try {
+                    String currentUrl = apkUrl;
+                    int redirects = 0;
+                    while (redirects < 6) {
+                        URL url = new URL(currentUrl);
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "RuneAndroidUpdater/1.2");
+                        int code = conn.getResponseCode();
+                        if (code == HttpURLConnection.HTTP_MOVED_PERM ||
+                            code == HttpURLConnection.HTTP_MOVED_TEMP ||
+                            code == HttpURLConnection.HTTP_SEE_OTHER ||
+                            code == 307 || code == 308) {
+                            String next = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (next == null || next.isEmpty()) break;
+                            currentUrl = next;
+                            redirects++;
+                            continue;
+                        }
+                        if (code < 200 || code >= 300) {
+                            throw new Exception("Download failed (HTTP " + code + ")");
+                        }
+                        break;
+                    }
+
+                    if (conn == null) throw new Exception("Could not connect to update server.");
+                    long totalBytes = conn.getContentLengthLong();
+                    File updatesDir = new File(getCacheDir(), "updates");
+                    if (!updatesDir.exists()) updatesDir.mkdirs();
+                    File apkFile = new File(updatesDir, "rune-update.apk");
+                    if (apkFile.exists()) apkFile.delete();
+
+                    in = new BufferedInputStream(conn.getInputStream());
+                    out = new FileOutputStream(apkFile);
+
+                    byte[] buffer = new byte[16 * 1024];
+                    long downloaded = 0;
+                    int lastPercent = -1;
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                        downloaded += read;
+                        if (totalBytes > 0) {
+                            int pct = (int) Math.min(100, (downloaded * 100L) / totalBytes);
+                            if (pct != lastPercent) {
+                                lastPercent = pct;
+                                emitApkProgress("downloading", pct, downloaded, totalBytes, "Downloading update…");
+                            }
+                        } else if (downloaded % (256 * 1024) < buffer.length) {
+                            emitApkProgress("downloading", -1, downloaded, -1, "Downloading update…");
+                        }
+                    }
+                    out.flush();
+                    out.close();
+                    out = null;
+                    in.close();
+                    in = null;
+                    conn.disconnect();
+                    conn = null;
+
+                    isDownloadingApk = false;
+                    launchSystemInstaller(apkFile);
+                } catch (Exception e) {
+                    isDownloadingApk = false;
+                    emitApkProgress("error", 0, 0, 0,
+                        e.getMessage() != null ? e.getMessage() : "Download failed. Try again.");
+                } finally {
+                    try { if (out != null) out.close(); } catch (Exception ignored) {}
+                    try { if (in != null) in.close(); } catch (Exception ignored) {}
+                    if (conn != null) conn.disconnect();
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void installPendingApk() {
+            File apkFile = new File(getCacheDir(), "updates/rune-update.apk");
+            if (apkFile.exists()) {
+                launchSystemInstaller(apkFile);
+            } else {
+                emitApkProgress("error", 0, 0, 0, "Update file not found. Tap Update now to download again.");
+            }
+        }
+
+        @JavascriptInterface
         public void openAuthUrl(String url) {
             runOnUiThread(() -> {
                 if (url == null || url.isEmpty()) return;
@@ -177,7 +340,6 @@ public class MainActivity extends BridgeActivity {
                 String scheme = uri.getScheme();
                 if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) return;
 
-                // Use Chrome Custom Tabs so Google OAuth runs in a real browser (avoids 403 disallowed_useragent)
                 try {
                     CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
                         .setShowTitle(true)

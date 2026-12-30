@@ -137,11 +137,10 @@ const CarouselCardItem: React.FC<CarouselCardItemProps> = ({
   const style = GLOSSY_CARD_STYLES[acc.theme] ?? GLOSSY_CARD_STYLES.ink;
   const cardType = acc.kind === 'Credit' ? 'CREDIT' : acc.kind === 'Cash' ? 'WALLET' : 'DEBIT';
 
-  // Continuous real-time distance from center in card-step units
+  // Continuous real-time distance from center in card-step units (GPU-only scale + opacity for silky 120fps)
   const distFromCenter = useTransform(carouselX, (x) => (idx * CARD_STEP + x) / CARD_STEP);
-  const scale = useTransform(distFromCenter, [-1.5, 0, 1.5], [0.82, 1, 0.82]);
-  const opacity = useTransform(distFromCenter, [-1.6, -1, 0, 1, 1.6], [0.22, 0.56, 1, 0.56, 0.22]);
-  const rotateY = useTransform(distFromCenter, [-1, 0, 1], [14, 0, -14]);
+  const scale = useTransform(distFromCenter, [-1.5, 0, 1.5], [0.88, 1, 0.88]);
+  const opacity = useTransform(distFromCenter, [-1.6, -1, 0, 1, 1.6], [0.35, 0.68, 1, 0.68, 0.35]);
 
   return (
     <motion.button
@@ -153,13 +152,10 @@ const CarouselCardItem: React.FC<CarouselCardItemProps> = ({
         width: CARD_WIDTH,
         scale,
         opacity,
-        rotateY,
-        transformPerspective: 900,
         background: style.base,
         boxShadow: isCentered
-          ? 'inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(0,0,0,0.4), 0 20px 44px rgba(0,0,0,0.34)'
-          : 'inset 0 1px 0 rgba(255,255,255,0.2), 0 10px 24px rgba(0,0,0,0.24)',
-        willChange: 'transform, opacity',
+          ? 'inset 0 1px 0 rgba(255,255,255,0.38), 0 18px 36px rgba(0,0,0,0.30)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 18px rgba(0,0,0,0.18)',
       }}
       className="shrink-0 aspect-[1.586/1] rounded-[22px] p-4.5 text-left flex flex-col justify-between relative overflow-hidden cursor-pointer border border-white/[0.18]"
     >
@@ -245,7 +241,7 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
   const [isVisible, setIsVisible] = useState(open);
 
   const carouselX = useMotionValue(0);
-  const hDragStartRef = useRef<number | null>(null);
+  const hDragStartRef = useRef<{x: number; y: number} | null>(null);
   const didSwipeHRef = useRef(false);
 
   const vDragStartYRef = useRef<number | null>(null);
@@ -256,8 +252,7 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
   // Smooth liquid progress (0..1) from vertical tray position
   const progress = useTransform(trayY, [-CARD_TRAY_HEIGHT, 0], [0, 1], {clamp: true});
   const backdropOpacity = useTransform(progress, [0, 1], [0, 1]);
-  const trayOpacity = useTransform(progress, [0, 0.12, 1], [0, 0.92, 1]);
-  const trayScale = useTransform(progress, [0, 0.7, 1], [0.92, 1.015, 1]);
+  const trayOpacity = useTransform(progress, [0, 0.14, 1], [0, 0.96, 1]);
 
   useEffect(() => {
     const unsub = trayY.on('change', (val) => {
@@ -357,61 +352,112 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
     <div
       className={`fixed inset-0 z-50 ${isVisible ? 'pointer-events-auto' : 'pointer-events-none'}`}
       aria-hidden={!isVisible}
+      onTouchStart={(e) => {
+        if (!open || !e.touches[0]) return;
+        // Always allow swiping UP from anywhere on the lower blurred backdrop to close!
+        const el = e.target as HTMLElement | null;
+        if (el?.closest('[data-card="true"]') || el?.closest('[data-carousel-area="true"]')) return;
+        handleCloseDragStart(e.touches[0].clientY);
+      }}
+      onTouchMove={(e) => {
+        if (!open || !e.touches[0]) return;
+        handleCloseDragMove(e.touches[0].clientY);
+      }}
+      onTouchEnd={handleCloseDragEnd}
+      onTouchCancel={handleCloseDragEnd}
     >
-      {/* ── UNIFORM DEEP GAUSSIAN BLUR (iOS Control Center frosted feel!) ── */}
+      {/* ── Lightweight GPU-composited scrim + soft blur (zero lag on Android WebView!) ── */}
       <motion.div
         aria-hidden="true"
         onClick={onClose}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'touch') handleCloseDragStart(e.clientY);
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType !== 'touch') handleCloseDragMove(e.clientY);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType !== 'touch') handleCloseDragEnd();
+        }}
         style={{
           opacity: backdropOpacity,
-          backdropFilter: 'blur(18px) saturate(150%)',
-          WebkitBackdropFilter: 'blur(18px) saturate(150%)',
-          backgroundColor: isLight ? 'rgba(247, 247, 245, 0.36)' : 'rgba(7, 7, 10, 0.42)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          backgroundColor: isLight ? 'rgba(247, 247, 245, 0.68)' : 'rgba(7, 7, 10, 0.72)',
           willChange: 'opacity',
         }}
-        className="absolute inset-0 cursor-pointer"
+        className="absolute inset-0 cursor-pointer touch-none"
       />
 
-      {/* ── FLOATING LIQUID CARD STAGE (no glow, no solid box) ── */}
+      {/* ── FLOATING LIQUID CARD STAGE (GPU translate3d only, dead-center carousel!) ── */}
       <motion.div
         style={{
           y: trayY,
           opacity: trayOpacity,
-          scale: trayScale,
           willChange: 'transform, opacity',
         }}
         onPointerDown={(e) => {
+          if (e.pointerType === 'touch') return;
           if ((e.target as HTMLElement).closest('[data-carousel-area]')) return;
           handleCloseDragStart(e.clientY);
         }}
-        onPointerMove={(e) => handleCloseDragMove(e.clientY)}
-        onPointerUp={handleCloseDragEnd}
-        onPointerCancel={handleCloseDragEnd}
-        className="relative z-10 w-full pt-[max(4.75rem,calc(env(safe-area-inset-top)+3.5rem))] pb-6 select-none"
+        onPointerMove={(e) => {
+          if (e.pointerType === 'touch') return;
+          handleCloseDragMove(e.clientY);
+        }}
+        onPointerUp={(e) => {
+          if (e.pointerType === 'touch') return;
+          handleCloseDragEnd();
+        }}
+        onPointerCancel={(e) => {
+          if (e.pointerType === 'touch') return;
+          handleCloseDragEnd();
+        }}
+        className="relative z-10 w-full pt-[max(4.5rem,calc(env(safe-area-inset-top)+3.25rem))] pb-6 select-none"
       >
-        {/* Pure spring-physics draggable horizontal carousel — generous vertical room so card shadows NEVER clip! */}
+        {/* IMPORTANT: justify-start (NOT justify-center!) so carouselX=0 puts card 0 DEAD CENTER */}
         <div
           data-carousel-area="true"
-          className="relative w-full py-8 -my-6 flex items-center justify-center overflow-x-clip overflow-y-visible touch-pan-y cursor-grab active:cursor-grabbing"
+          className="relative w-full py-6 -my-4 flex items-center justify-start overflow-x-clip overflow-y-visible touch-none cursor-grab active:cursor-grabbing"
+          onTouchStart={(e) => {
+            if (!open || !e.touches[0]) return;
+            hDragStartRef.current = {x: e.touches[0].clientX, y: e.touches[0].clientY};
+            handleCloseDragStart(e.touches[0].clientY);
+          }}
+          onTouchMove={(e) => {
+            if (!open || !e.touches[0] || !hDragStartRef.current) return;
+            const dx = Math.abs(e.touches[0].clientX - hDragStartRef.current.x);
+            const dy = e.touches[0].clientY - hDragStartRef.current.y;
+            // If user pulls UP straight over the cards, smoothly close the tray!
+            if (dy < -14 && Math.abs(dy) > dx * 1.15) {
+              handleCloseDragMove(e.touches[0].clientY);
+            }
+          }}
+          onTouchEnd={() => {
+            hDragStartRef.current = null;
+            handleCloseDragEnd();
+          }}
         >
           {accounts.length === 0 ? (
-            <div className={`mx-6 px-7 py-7 text-center rounded-[28px] border backdrop-blur-md shadow-[0_18px_50px_rgba(0,0,0,0.12)] ${isLight ? 'bg-white/90 border-black/[0.08] text-[#111113]' : 'bg-[#121218]/90 border-white/[0.12] text-white'}`}>
-              <p className="font-display text-[18px] font-bold tracking-[-0.02em]">No cards added yet</p>
-              <p className={`text-[12px] mt-1.5 max-w-[26ch] mx-auto ${isLight ? 'text-[#71717A]' : 'text-white/60'}`}>
-                Add a debit card, credit card, or cash wallet to swipe and log instantly.
-              </p>
-              {onAddCard && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onAddCard();
-                  }}
-                  className="mt-4 h-10 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[13px] font-bold cursor-pointer active:scale-95 transition-transform"
-                >
-                  + Add card
-                </button>
-              )}
+            <div className="w-full px-6 flex justify-center">
+              <div className={`w-full max-w-[320px] px-7 py-7 text-center rounded-[28px] border shadow-[0_18px_50px_rgba(0,0,0,0.12)] ${isLight ? 'bg-white border-black/[0.08] text-[#111113]' : 'bg-[#121218] border-white/[0.12] text-white'}`}>
+                <p className="font-display text-[18px] font-bold tracking-[-0.02em]">No cards added yet</p>
+                <p className={`text-[12px] mt-1.5 max-w-[26ch] mx-auto ${isLight ? 'text-[#71717A]' : 'text-white/60'}`}>
+                  Add a debit card, credit card, or cash wallet to swipe and log instantly.
+                </p>
+                {onAddCard && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onAddCard();
+                    }}
+                    className="mt-4 h-10 px-6 rounded-full bg-[#FFB800] hover:bg-[#FFC426] text-[#0A0A0C] text-[13px] font-bold cursor-pointer active:scale-95 transition-transform"
+                  >
+                    + Add card
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
           <motion.div
@@ -420,7 +466,7 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
               left: -(Math.max(0, accounts.length - 1) * CARD_STEP),
               right: 0,
             }}
-            dragElastic={0.18}
+            dragElastic={0.16}
             dragMomentum={false}
             style={{
               x: carouselX,
@@ -429,17 +475,16 @@ export const TopCardPullTray: React.FC<TopCardPullTrayProps> = ({
               paddingRight: `calc(50vw - ${CARD_WIDTH / 2}px)`,
             }}
             onDragStart={(_, info) => {
-              hDragStartRef.current = info.point.x;
+              hDragStartRef.current = {x: info.point.x, y: info.point.y};
               didSwipeHRef.current = false;
             }}
             onDrag={(_, info) => {
-              if (hDragStartRef.current !== null && Math.abs(info.point.x - hDragStartRef.current) > 8) {
+              if (hDragStartRef.current !== null && Math.abs(info.point.x - hDragStartRef.current.x) > 8) {
                 didSwipeHRef.current = true;
               }
             }}
             onDragEnd={(_, info) => {
               hDragStartRef.current = null;
-              // Velocity-aware auto-centering: light flick or nearest position snaps cleanly dead-center!
               const currentX = carouselX.get();
               const projectedX = currentX + info.velocity.x * 0.22;
               const rawIdx = Math.round(-projectedX / CARD_STEP);

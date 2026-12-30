@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {ArrowLeft, ArrowRight, Plus, Snowflake} from 'lucide-react';
+import {ArrowLeft, ArrowRight, Pencil, Plus, Snowflake} from 'lucide-react';
 import type {Account, AppSettings, Transaction} from '../types';
 import {formatCurrency, getCurrentMonthKey} from '../utils/finance';
 import {CardVisual} from '../components/CardVisual';
@@ -12,6 +12,7 @@ interface CardsViewProps {
   settings: AppSettings;
   onToggleFreeze: (accountId: string) => void;
   onOpenAddAccount: () => void;
+  onEditAccount?: (account: Account) => void;
   onOpenAddTransaction: (type: 'expense' | 'income', accountId?: string) => void;
   onEditTransaction: (tx: Transaction) => void;
 }
@@ -23,6 +24,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
   settings,
   onToggleFreeze,
   onOpenAddAccount,
+  onEditAccount,
   onOpenAddTransaction,
   onEditTransaction,
 }) => {
@@ -148,7 +150,7 @@ export const CardsView: React.FC<CardsViewProps> = ({
               </p>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="mt-5 grid grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={() => onOpenAddTransaction('expense', current.id)}
@@ -166,8 +168,18 @@ export const CardsView: React.FC<CardsViewProps> = ({
                 }`}
               >
                 <Snowflake className="w-3.5 h-3.5" />
-                {current.frozen ? 'Unfreeze' : 'Freeze card'}
+                {current.frozen ? 'Unfreeze' : 'Freeze'}
               </button>
+              {onEditAccount && (
+                <button
+                  type="button"
+                  onClick={() => onEditAccount(current)}
+                  className="h-11 rounded-full bg-[#F3F3EF] dark:bg-[#1E1E24] text-[#18181B] dark:text-[#FAFAFA] hover:bg-[#E7E7E1] dark:hover:bg-[#2A2A32] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
+              )}
             </div>
           </section>
 

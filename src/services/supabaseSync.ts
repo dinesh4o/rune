@@ -1,5 +1,6 @@
 import type {Session, User} from '@supabase/supabase-js';
 import {isSupabaseConfigured, supabase} from '../lib/supabase';
+import {LEGACY_ACCOUNT_IDS, LEGACY_SUB_IDS, LEGACY_TX_IDS} from '../utils/storage';
 import type {
   Account,
   AppSettings,
@@ -433,61 +434,85 @@ export async function fetchCloudState(userId: string): Promise<{
       } as AppSettings;
     }
 
-    if (accountsRes.data && accountsRes.data.length > 0) {
-      patch.accounts = accountsRes.data.map(
-        (row): Account => ({
-          id: row.id,
-          name: row.name,
-          kind: row.kind,
-          last4: row.last4,
-          network: row.network,
-          openingBalance: Number(row.opening_balance),
-          theme: row.theme,
-          frozen: Boolean(row.frozen),
-          monthlyLimit: row.monthly_limit != null ? Number(row.monthly_limit) : undefined,
-          workspace: row.workspace,
-        }),
-      );
+    if (accountsRes.data) {
+      const legacyIds = accountsRes.data
+        .filter((row) => LEGACY_ACCOUNT_IDS.has(row.id))
+        .map((row) => row.id);
+      if (legacyIds.length > 0) {
+        void supabase.from('accounts').delete().eq('user_id', userId).in('id', legacyIds);
+      }
+      patch.accounts = accountsRes.data
+        .filter((row) => !LEGACY_ACCOUNT_IDS.has(row.id))
+        .map(
+          (row): Account => ({
+            id: row.id,
+            name: row.name,
+            kind: row.kind,
+            last4: row.last4,
+            network: row.network,
+            openingBalance: Number(row.opening_balance),
+            theme: row.theme,
+            frozen: Boolean(row.frozen),
+            monthlyLimit: row.monthly_limit != null ? Number(row.monthly_limit) : undefined,
+            workspace: row.workspace,
+          }),
+        );
     }
 
     if (txRes.data) {
-      patch.transactions = txRes.data.map(
-        (row): Transaction => ({
-          id: row.id,
-          title: row.title,
-          amount: Number(row.amount),
-          type: row.type,
-          category: row.category,
-          accountId: row.account_id,
-          date: row.date,
-          time: row.time ?? undefined,
-          note: row.note ?? undefined,
-          subscriptionId: row.subscription_id ?? undefined,
-          split: row.split ? true : undefined,
-          workspace: row.workspace,
-          memberId: row.member_id ?? undefined,
-        }),
-      );
+      const legacyTxIds = txRes.data
+        .filter((row) => LEGACY_TX_IDS.has(row.id) || LEGACY_ACCOUNT_IDS.has(row.account_id))
+        .map((row) => row.id);
+      if (legacyTxIds.length > 0) {
+        void supabase.from('transactions').delete().eq('user_id', userId).in('id', legacyTxIds);
+      }
+      patch.transactions = txRes.data
+        .filter((row) => !LEGACY_TX_IDS.has(row.id) && !LEGACY_ACCOUNT_IDS.has(row.account_id))
+        .map(
+          (row): Transaction => ({
+            id: row.id,
+            title: row.title,
+            amount: Number(row.amount),
+            type: row.type,
+            category: row.category,
+            accountId: row.account_id,
+            date: row.date,
+            time: row.time ?? undefined,
+            note: row.note ?? undefined,
+            subscriptionId: row.subscription_id ?? undefined,
+            split: row.split ? true : undefined,
+            workspace: row.workspace,
+            memberId: row.member_id ?? undefined,
+          }),
+        );
     }
 
     if (subsRes.data) {
-      patch.subscriptions = subsRes.data.map(
-        (row): Subscription => ({
-          id: row.id,
-          name: row.name,
-          amount: Number(row.amount),
-          cycle: row.cycle,
-          category: row.category,
-          accountId: row.account_id,
-          nextBillingDate: row.next_billing_date,
-          status: row.status,
-          note: row.note ?? undefined,
-          reminderDays: row.reminder_days ?? undefined,
-          brandInitial: row.brand_initial ?? undefined,
-          brandTone: row.brand_tone ?? undefined,
-          customLogoUrl: row.custom_logo_url ?? undefined,
-        }),
-      );
+      const legacySubIds = subsRes.data
+        .filter((row) => LEGACY_SUB_IDS.has(row.id))
+        .map((row) => row.id);
+      if (legacySubIds.length > 0) {
+        void supabase.from('subscriptions').delete().eq('user_id', userId).in('id', legacySubIds);
+      }
+      patch.subscriptions = subsRes.data
+        .filter((row) => !LEGACY_SUB_IDS.has(row.id))
+        .map(
+          (row): Subscription => ({
+            id: row.id,
+            name: row.name,
+            amount: Number(row.amount),
+            cycle: row.cycle,
+            category: row.category,
+            accountId: row.account_id,
+            nextBillingDate: row.next_billing_date,
+            status: row.status,
+            note: row.note ?? undefined,
+            reminderDays: row.reminder_days ?? undefined,
+            brandInitial: row.brand_initial ?? undefined,
+            brandTone: row.brand_tone ?? undefined,
+            customLogoUrl: row.custom_logo_url ?? undefined,
+          }),
+        );
     }
 
     if (budgetsRes.data) {

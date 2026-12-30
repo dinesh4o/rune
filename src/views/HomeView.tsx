@@ -88,7 +88,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const bumpTriggeredRef = useRef(false);
   const lastMoveRef = useRef<{t: number; y: number}>({t: 0, y: 0});
   const velRef = useRef(0);
-  const [swipeUpOffset, setSwipeUpOffset] = useState(0);
+  // GPU-composited MotionValue eliminates 60-120 React re-renders/sec during swipe-up!
+  const swipeUpMV = useMotionValue(0);
+  const swipeUpY = useTransform(swipeUpMV, (v) => -v * 0.42);
+  const swipeUpScale = useTransform(swipeUpMV, (v) => 1 - v * 0.0005);
+  const cueOpacity = useTransform(swipeUpMV, [6, 36], [0, 1], {clamp: true});
+  const cueY = useTransform(swipeUpMV, [0, 60], [8, -18], {clamp: true});
+  const [releaseReady, setReleaseReady] = useState(false);
 
   // Smooth GPU-composited scatter transition for the top ambient glow while pulling down
   const fallbackTrayY = useMotionValue(-CARD_TRAY_HEIGHT);
@@ -203,16 +209,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
       }
     } else if (gestureModeRef.current === 'up') {
       const pullUp = Math.min(115, Math.max(0, Math.pow(Math.abs(dy), 0.92)));
-      setSwipeUpOffset(pullUp);
-      if (pullUp >= 42 && !bumpTriggeredRef.current) {
+      swipeUpMV.set(pullUp);
+      if (pullUp >= 40 && !bumpTriggeredRef.current) {
         bumpTriggeredRef.current = true;
+        setReleaseReady(true);
         try {
           navigator.vibrate?.(8);
         } catch {
           // Optional
         }
-      } else if (pullUp < 32) {
+      } else if (pullUp < 32 && bumpTriggeredRef.current) {
         bumpTriggeredRef.current = false;
+        setReleaseReady(false);
       }
     }
   };
@@ -236,13 +244,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
         });
       }
     } else if (mode === 'up') {
-      const reached = swipeUpOffset >= 40 || vel < -0.45;
-      setSwipeUpOffset(0);
+      const reached = swipeUpMV.get() >= 40 || vel < -0.45;
+      animate(swipeUpMV, 0, {type: 'spring', stiffness: 420, damping: 34, mass: 0.7});
+      setReleaseReady(false);
       if (reached) {
         onOpenAddTransaction('expense');
       }
     } else {
-      setSwipeUpOffset(0);
+      animate(swipeUpMV, 0, {type: 'spring', stiffness: 420, damping: 34, mass: 0.7});
+      setReleaseReady(false);
     }
 
     if (didDragGestureRef.current) {
@@ -505,7 +515,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   return (
-    <div
+    <motion.div
       onPointerDown={(e) => {
         if (e.pointerType === 'touch') return; // Handled natively by touch events below (prevents double-firing)
         handleGestureStart(e.clientY, e.target);
@@ -538,8 +548,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       }}
       className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start w-full min-w-0 min-h-[calc(100dvh-86px)] lg:min-h-0 touch-none lg:touch-auto"
       style={{
-        transform: swipeUpOffset > 0 ? `translate3d(0, ${-swipeUpOffset * 0.42}px, 0) scale(${(1 - swipeUpOffset * 0.0005).toFixed(4)})` : undefined,
-        transition: gestureModeRef.current === 'up' ? 'none' : 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)',
+        y: swipeUpY,
+        scale: swipeUpScale,
+        willChange: 'transform',
       }}
     >
       <div className="min-w-0 lg:col-span-7 flex flex-col gap-5">
@@ -550,20 +561,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {desktopSide}
 
-      {/* Whisper-quiet swipe-up pay shortcut cue appearing as user swipes up */}
-      {swipeUpOffset > 6 && (
-        <div
-          aria-hidden="true"
-          className="lg:hidden pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[82px] z-30 h-8 px-4 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(255,184,0,0.35)]"
-          style={{
-            opacity: Math.min(1, swipeUpOffset / 34),
-            transform: `translate3d(0, ${-Math.min(20, swipeUpOffset * 0.3)}px, 0)`,
-          }}
-        >
-          <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2.5} />
-          <span>{swipeUpOffset >= 38 ? 'Release to pay' : 'Swipe up to pay'}</span>
-        </div>
-      )}
-    </div>
+      {/* Whisper-quiet GPU swipe-up pay shortcut cue */}
+      <motion.div
+        aria-hidden="true"
+        className="lg:hidden pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[82px] z-30 h-8 px-4 rounded-full bg-[#FFB800] text-[#0A0A0C] text-[12px] font-bold inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(255,184,0,0.35)]"
+        style={{
+          opacity: cueOpacity,
+          y: cueY,
+        }}
+      >
+        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+        <span>{releaseReady ? 'Release to pay' : 'Swipe up to pay'}</span>
+      </motion.div>
+    </motion.div>
   );
 };

@@ -86,6 +86,7 @@ export default function App() {
   const [editingSub, setEditingSub] = useState<Subscription | null>(null);
 
   const [accountModalOpen, setAccountModalOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cloudBackupOpen, setCloudBackupOpen] = useState(false);
   const [founderOpen, setFounderOpen] = useState(false);
@@ -553,8 +554,18 @@ export default function App() {
     }));
   }, []);
 
-  const handleAddAccount = useCallback(
-    (payload: Omit<Account, 'id'>) => {
+  const handleSaveAccount = useCallback(
+    (payload: Omit<Account, 'id'>, existingId?: string) => {
+      if (existingId) {
+        setState((prev) => ({
+          ...prev,
+          accounts: prev.accounts.map((a) =>
+            a.id === existingId ? {...payload, id: existingId} : a,
+          ),
+        }));
+        notify(`${payload.name} updated.`);
+        return;
+      }
       if (state.profile.plan === 'free' && state.accounts.length >= 2) {
         notify('Free plan includes up to 2 cards/wallets. Upgrade for unlimited.');
         setAccountModalOpen(false);
@@ -568,6 +579,20 @@ export default function App() {
       notify(`${payload.name} added.`);
     },
     [notify, state.profile.plan, state.accounts.length],
+  );
+
+  const handleDeleteCard = useCallback(
+    (accountId: string) => {
+      setState((prev) => ({
+        ...prev,
+        accounts: prev.accounts.filter((a) => a.id !== accountId),
+      }));
+      if (supabaseUserId) {
+        void deleteCloudRow('accounts', supabaseUserId, accountId);
+      }
+      notify('Card deleted.');
+    },
+    [notify, supabaseUserId],
   );
 
   const handleToggleFreezeAccount = useCallback((accountId: string) => {
@@ -937,7 +962,14 @@ export default function App() {
               transactions={visibleTransactions}
               settings={state.settings}
               onToggleFreeze={handleToggleFreezeAccount}
-              onOpenAddAccount={() => setAccountModalOpen(true)}
+              onOpenAddAccount={() => {
+                setEditingAccount(null);
+                setAccountModalOpen(true);
+              }}
+              onEditAccount={(acc) => {
+                setEditingAccount(acc);
+                setAccountModalOpen(true);
+              }}
               onOpenAddTransaction={openAddTransaction}
               onEditTransaction={openTransactionDetail}
             />
@@ -1116,10 +1148,15 @@ export default function App() {
 
       <AccountModal
         open={accountModalOpen}
-        onClose={() => setAccountModalOpen(false)}
+        onClose={() => {
+          setAccountModalOpen(false);
+          setEditingAccount(null);
+        }}
         currency={state.settings.currency}
         defaultWorkspace={workspace}
-        onSave={handleAddAccount}
+        initialAccount={editingAccount}
+        onSave={handleSaveAccount}
+        onDelete={handleDeleteCard}
       />
 
       <CloudBackupSheet
@@ -1140,7 +1177,10 @@ export default function App() {
         hideBalances={state.settings.hideBalances}
         onOpen={() => setCardTrayOpen(true)}
         onClose={() => setCardTrayOpen(false)}
-        onAddCard={() => setAccountModalOpen(true)}
+        onAddCard={() => {
+          setEditingAccount(null);
+          setAccountModalOpen(true);
+        }}
         onSelectCard={(acc) => {
           setCardTrayOpen(false);
           openAddTransaction('expense', acc.id);
