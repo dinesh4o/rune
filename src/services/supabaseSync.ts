@@ -180,9 +180,8 @@ export async function launchGoogleOAuth(options?: {
 
   const native = isNativeApp();
   const win = getRuneWindow();
-  const openExternal = win?.RuneNative?.openAuthUrl;
 
-  if (native && typeof openExternal !== 'function') {
+  if (native && typeof win?.RuneNative?.openAuthUrl !== 'function') {
     return {
       ok: false,
       error: 'Update to the latest Rune APK (v1.2.2) using the Get APK banner above to sign in with Google.',
@@ -232,7 +231,15 @@ export async function launchGoogleOAuth(options?: {
     if (!data?.url) {
       return {ok: false, error: 'Could not prepare Google sign-in link.'};
     }
-    openExternal!(data.url);
+    try {
+      // Must call directly on win.RuneNative (Android @JavascriptInterface throws if detached)
+      win!.RuneNative!.openAuthUrl!(data.url);
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Could not open browser for Google sign-in.',
+      };
+    }
     return {ok: true, externalBrowser: true};
   }
 

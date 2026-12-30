@@ -99,9 +99,9 @@ export const AuthView: React.FC<AuthViewProps> = ({
       }
       // On web redirect, safety-clear after 8s if navigation was blocked
       window.setTimeout(() => setGoogleBusy(false), 8000);
-    } catch {
+    } catch (err) {
       setGoogleBusy(false);
-      setError('Could not start Google sign-in. Try again.');
+      setError(err instanceof Error ? err.message : 'Could not start Google sign-in. Try again.');
     }
   };
 
