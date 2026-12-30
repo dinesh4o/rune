@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   AnimatePresence,
+  animate,
   motion,
   useDragControls,
   useMotionValue,
@@ -126,14 +127,40 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [error, setError] = useState('');
   const [shakeAmount, setShakeAmount] = useState(false);
 
-  // Single-screen Frost Lift-to-Add state
+  // Single-screen Frost Lift-to-Add state (GPU MotionValues eliminate per-frame React re-renders!)
   const [phase, setPhase] = useState<LiftPhase>('idle');
-  const [dragLift, setDragLift] = useState(0);
-  const [dragX, setDragX] = useState(0);
+  const [readyToRelease, setReadyToRelease] = useState(false);
   const [displayAmount, setDisplayAmount] = useState(0);
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true,
   );
+
+  // Continuous 120fps GPU-composited gesture & aurora values (0 React re-renders during drag!)
+  const liftMV = useMotionValue(0);
+  const dragXMV = useMotionValue(0);
+  const maxTravelRef = useRef(210);
+
+  const handleX = useTransform(dragXMV, (x) => x * 24);
+  const handleY = useTransform(liftMV, (l) => -Math.max(0, l) * maxTravelRef.current);
+  const handleScale = useTransform(liftMV, [0, 0.38, 1], [1, 1.09, 1.12]);
+  const labelY = useTransform(liftMV, (l) => -Math.max(0, l) * 58);
+
+  const amountScale = useTransform(liftMV, [0, 1], [1, 0.94], {clamp: true});
+  const amountY = useTransform(liftMV, [0, 1], [0, -14], {clamp: true});
+  const chromeOpacity = useTransform(liftMV, [0, 0.65], [1, 0.08], {clamp: true});
+  const topBarOpacity = useTransform(liftMV, [0, 0.75], [1, 0.16], {clamp: true});
+  const keypadScale = useTransform(liftMV, [0, 1], [1, 0.95], {clamp: true});
+  const keypadY = useTransform(liftMV, [0, 1], [0, 18], {clamp: true});
+
+  const plumeX = useTransform(dragXMV, (x) => x * 26);
+  const plumeY = useTransform(liftMV, (l) => -Math.max(0, l) * maxTravelRef.current * 0.92);
+  const plumeScale = useTransform(liftMV, [0, 1], [0.95, 1.32]);
+  const plumeOpacity = useTransform(liftMV, [0, 1], [0.36, 0.92], {clamp: true});
+
+  const sideScaleY = useTransform(liftMV, [0, 1], [0.28, 1], {clamp: true});
+  const edgeOpacity = useTransform(liftMV, [0, 1], [0.26, 0.96], {clamp: true});
+  const bottomPoolScaleY = useTransform(liftMV, [0, 1], [0.72, 1.38], {clamp: true});
+  const bottomPoolOpacity = useTransform(liftMV, [0, 1], [0.52, 0.94], {clamp: true});
 
   const panelRef = useRef<HTMLDivElement>(null);
   const didSaveRef = useRef(false);
@@ -212,9 +239,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     if (!open) return;
     clearTimers();
     sheetY.set(0);
+    liftMV.set(0);
+    dragXMV.set(0);
+    setReadyToRelease(false);
     setPhase('idle');
-    setDragLift(0);
-    setDragX(0);
     setDisplayAmount(0);
     setError('');
     setShakeAmount(false);
@@ -301,8 +329,9 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       setError('Enter an amount first');
       triggerShake();
       setPhase('idle');
-      setDragLift(0);
-      setDragX(0);
+      setReadyToRelease(false);
+      animate(liftMV, 0, {type: 'spring', stiffness: 420, damping: 32});
+      animate(dragXMV, 0, {type: 'spring', stiffness: 420, damping: 32});
       return;
     }
 
@@ -341,23 +370,27 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     if (prefersReducedMotion) {
       setDisplayAmount(amountValue);
       setPhase('done');
-      setDragLift(0);
-      setDragX(0);
+      liftMV.set(0);
+      dragXMV.set(0);
+      setReadyToRelease(false);
       return;
     }
 
     setPhase('sending');
-    setDragX(0);
+    setReadyToRelease(false);
+    animate(dragXMV, 0, {type: 'spring', stiffness: 420, damping: 32});
+    animate(liftMV, 1, {duration: 0.34, ease: [0.16, 1, 0.3, 1]});
 
     const t1 = window.setTimeout(() => {
       setPhase('counting');
       startCountUp(amountValue);
-    }, 560);
+    }, 480);
 
     const t2 = window.setTimeout(() => {
       setDisplayAmount(amountValue);
       setPhase('done');
-    }, 1360);
+      animate(liftMV, 0, {duration: 0.55, ease: [0.22, 1, 0.36, 1]});
+    }, 1180);
 
     timersRef.current.push(t1, t2);
   }, [
@@ -423,6 +456,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     liftSamplesRef.current = [{t: performance.now(), y: e.clientY}];
     liftMovedRef.current = false;
     liftHapticRef.current = false;
+    maxTravelRef.current = Math.min(240, (panelRef.current?.clientHeight ?? 760) * 0.36);
     setPhase('dragging');
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -432,7 +466,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   };
 
   const handleLiftMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (phase !== 'dragging' || !liftStartRef.current || didSaveRef.current) return;
+    if (!liftStartRef.current || didSaveRef.current) return;
     if (liftPointerIdRef.current !== null && e.pointerId !== liftPointerIdRef.current) return;
 
     const dy = liftStartRef.current.y - e.clientY;
@@ -448,18 +482,21 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     const clampedLift = Math.max(-0.05, Math.min(1.05, easedLift));
     const normX = Math.max(-1, Math.min(1, dx / 130));
 
-    setDragLift(clampedLift);
-    setDragX(normX);
+    // Direct GPU MotionValue writes — ZERO React re-renders during drag!
+    liftMV.set(clampedLift);
+    dragXMV.set(normX);
 
     if (clampedLift >= 0.38 && !liftHapticRef.current) {
       liftHapticRef.current = true;
+      setReadyToRelease(true);
       try {
         navigator.vibrate?.(10);
       } catch {
         // Optional
       }
-    } else if (clampedLift < 0.3) {
+    } else if (clampedLift < 0.3 && liftHapticRef.current) {
       liftHapticRef.current = false;
+      setReadyToRelease(false);
     }
   };
 
@@ -476,14 +513,16 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     }
 
     const moved = liftMovedRef.current;
+    const currentLift = liftMV.get();
     liftStartRef.current = null;
 
-    if (!moved || dragLift >= 0.38 || (dragLift >= 0.18 && velocityUp > 0.6)) {
+    if (!moved || currentLift >= 0.38 || (currentLift >= 0.18 && velocityUp > 0.6)) {
       triggerSaveAndLaunch();
     } else {
       setPhase('idle');
-      setDragLift(0);
-      setDragX(0);
+      setReadyToRelease(false);
+      animate(liftMV, 0, {type: 'spring', stiffness: 420, damping: 28, mass: 0.72});
+      animate(dragXMV, 0, {type: 'spring', stiffness: 420, damping: 28, mass: 0.72});
     }
   };
 
@@ -503,32 +542,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const isEntry = phase === 'idle' || phase === 'dragging';
   const isLit = phase === 'sending' || phase === 'counting' || phase === 'done';
   const isAuraActive = phase === 'sending' || phase === 'counting';
-  const readyToRelease = dragLift >= 0.38;
-  const maxHandleTravel = Math.min(240, (panelRef.current?.clientHeight ?? 760) * 0.36);
-
-  const edgeProgress = isAuraActive
-    ? 1
-    : phase === 'done'
-    ? 0
-    : canLift
-    ? Math.max(0.18, Math.min(1, dragLift * 1.2 + 0.18))
-    : 0;
-  const bottomPoolHeight = isAuraActive
-    ? '42%'
-    : phase === 'done'
-    ? '24%'
-    : `${Math.round(28 + Math.max(0, dragLift) * 44)}%`;
-  const bottomPoolOpacity = isAuraActive
-    ? isDark
-      ? 0.42
-      : 0.68
-    : phase === 'done' || !canLift
-    ? 0
-    : Math.min(isDark ? 0.92 : 0.88, (isDark ? 0.56 : 0.58) + Math.max(0, dragLift) * 0.34);
-
-  const entryFadeOpacity = isEntry
-    ? Math.max(0.08, 1 - Math.max(0, dragLift) * 1.25)
-    : 0;
 
   const doneSubtitle = initialTransaction
     ? `Updated · ${selectedAccount?.name ?? 'Ledger'}`
@@ -575,23 +588,6 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             style={{
               y: sheetY,
               willChange: 'transform',
-              boxShadow: isAuraActive
-                ? isDark
-                  ? `inset 0 0 0 1.5px rgba(${frost.glowRgb}, 0.85), inset 0 0 28px rgba(${frost.glowRgb}, 0.52), inset 0 0 72px rgba(${frost.secondaryRgb}, 0.34)`
-                  : `inset 0 0 0 2px rgba(71, 85, 105, 0.78), inset 0 0 28px rgba(100, 116, 139, 0.48), inset 0 0 82px rgba(148, 163, 184, 0.42)`
-                : phase === 'done' || !canLift
-                ? isDark
-                  ? 'inset 0 0 0 1px rgba(255,255,255,0.08)'
-                  : 'inset 0 0 0 1px rgba(0,0,0,0.06)'
-                : isDark
-                ? `inset 0 0 0 1px rgba(255,255,255,${0.09 + edgeProgress * 0.28}), inset 0 ${-14 - edgeProgress * 22}px ${34 + edgeProgress * 32}px -18px rgba(${frost.glowRgb}, ${0.42 + edgeProgress * 0.44})`
-                : `inset 0 0 0 1.5px rgba(71,85,105,${0.18 + edgeProgress * 0.46}), inset 0 ${-16 - edgeProgress * 22}px ${36 + edgeProgress * 34}px -16px rgba(71,85,105,${0.32 + edgeProgress * 0.38})`,
-              transition:
-                phase === 'dragging'
-                  ? 'none'
-                  : phase === 'done'
-                  ? 'box-shadow 700ms cubic-bezier(0.22, 1, 0.36, 1)'
-                  : 'box-shadow 460ms cubic-bezier(0.16, 1, 0.3, 1)',
             }}
             onDragEnd={(_, info) => {
               if (info.offset.y > 120 || info.velocity.y > 420) {
@@ -600,120 +596,90 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             }}
             className="relative z-10 w-full h-[96dvh] sm:max-w-[440px] sm:h-[780px] sm:max-h-[92dvh] lg:max-w-[540px] lg:h-[700px] rounded-t-[36px] sm:rounded-[34px] overflow-hidden bg-[#F7F7F5] dark:bg-[#060608] text-[#111113] dark:text-white border-t sm:border border-black/[0.08] dark:border-white/[0.1] sm:shadow-[0_32px_100px_rgba(0,0,0,0.28)] dark:sm:shadow-[0_32px_100px_rgba(0,0,0,0.75)] flex flex-col select-none"
           >
-            {/* ── FROST AURORA LAYERS (live on the amount screen!) ── */}
+            {/* ── SILKY 120FPS GPU GRADIENT AURORA LAYERS (ZERO blur shader passes!) ── */}
             {/* Top bloom */}
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-[130%] h-[220px] rounded-full"
-              animate={{
-                opacity: isAuraActive ? (isDark ? 0.92 : 0.82) : phase === 'done' ? 0 : edgeProgress * (isDark ? 0.25 : 0.48),
-                scale: isAuraActive ? 1.06 : phase === 'done' ? 0.88 : 0.86 + edgeProgress * 0.18,
-              }}
-              transition={{duration: phase === 'done' ? 0.7 : 0.46, ease: [0.22, 1, 0.36, 1]}}
+              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[140%] h-[280px] rounded-full will-change-transform"
               style={{
+                opacity: isAuraActive ? (isDark ? 0.92 : 0.86) : phase === 'done' || !canLift ? 0 : edgeOpacity,
+                scale: isAuraActive ? 1.06 : 1,
                 background: isDark
-                  ? `radial-gradient(ellipse at 50% 24%, ${frost.edgeTop} 0%, rgba(${frost.secondaryRgb}, 0.28) 46%, transparent 74%)`
-                  : `radial-gradient(ellipse at 50% 24%, rgba(71, 85, 105, 0.62) 0%, rgba(148, 163, 184, 0.46) 44%, rgba(203, 213, 225, 0.18) 64%, transparent 78%)`,
-                filter: isDark ? 'blur(38px)' : 'blur(30px)',
+                  ? `radial-gradient(ellipse 65% 65% at 50% 34%, ${frost.edgeTop} 0%, rgba(${frost.secondaryRgb}, 0.24) 44%, transparent 74%)`
+                  : `radial-gradient(ellipse 65% 65% at 50% 34%, rgba(71, 85, 105, 0.52) 0%, rgba(148, 163, 184, 0.34) 42%, rgba(203, 213, 225, 0.12) 64%, transparent 78%)`,
+                transition: phase === 'done' ? 'opacity 560ms cubic-bezier(0.22, 1, 0.36, 1)' : undefined,
               }}
             />
 
             {/* Left & Right climbing aurora edges */}
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-[34px]"
-              animate={{
-                opacity: isAuraActive ? (isDark ? 0.9 : 0.95) : phase === 'done' || !canLift ? 0 : edgeProgress * (isDark ? 0.88 : 0.95),
-                scaleY: isAuraActive ? 1 : phase === 'done' ? 0.55 : 0.32 + edgeProgress * 0.7,
-              }}
-              transition={
-                phase === 'dragging'
-                  ? {duration: 0.04}
-                  : {duration: phase === 'done' ? 0.68 : 0.45, ease: [0.22, 1, 0.36, 1]}
-              }
+              className="pointer-events-none absolute inset-y-0 left-0 w-[44px] will-change-transform"
               style={{
                 transformOrigin: 'bottom center',
+                opacity: isAuraActive ? 0.95 : phase === 'done' || !canLift ? 0 : edgeOpacity,
+                scaleY: isAuraActive ? 1 : sideScaleY,
                 background: isDark
-                  ? `linear-gradient(to right, rgba(${frost.glowRgb}, 0.7) 0%, rgba(${frost.secondaryRgb}, 0.22) 48%, transparent 100%)`
-                  : `linear-gradient(to right, rgba(51, 65, 85, 0.66) 0%, rgba(148, 163, 184, 0.46) 44%, rgba(203, 213, 225, 0.16) 76%, transparent 100%)`,
-                filter: isDark ? 'blur(12px)' : 'blur(9px)',
+                  ? `linear-gradient(to right, rgba(${frost.glowRgb}, 0.58) 0%, rgba(${frost.secondaryRgb}, 0.18) 46%, transparent 100%)`
+                  : `linear-gradient(to right, rgba(51, 65, 85, 0.58) 0%, rgba(148, 163, 184, 0.32) 44%, rgba(203, 213, 225, 0.08) 76%, transparent 100%)`,
+                transition: phase === 'done' ? 'opacity 540ms cubic-bezier(0.22, 1, 0.36, 1)' : undefined,
               }}
             />
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-[34px]"
-              animate={{
-                opacity: isAuraActive ? (isDark ? 0.9 : 0.95) : phase === 'done' || !canLift ? 0 : edgeProgress * (isDark ? 0.88 : 0.95),
-                scaleY: isAuraActive ? 1 : phase === 'done' ? 0.55 : 0.32 + edgeProgress * 0.7,
-              }}
-              transition={
-                phase === 'dragging'
-                  ? {duration: 0.04}
-                  : {duration: phase === 'done' ? 0.68 : 0.45, ease: [0.22, 1, 0.36, 1]}
-              }
+              className="pointer-events-none absolute inset-y-0 right-0 w-[44px] will-change-transform"
               style={{
                 transformOrigin: 'bottom center',
+                opacity: isAuraActive ? 0.95 : phase === 'done' || !canLift ? 0 : edgeOpacity,
+                scaleY: isAuraActive ? 1 : sideScaleY,
                 background: isDark
-                  ? `linear-gradient(to left, rgba(${frost.glowRgb}, 0.7) 0%, rgba(${frost.secondaryRgb}, 0.22) 48%, transparent 100%)`
-                  : `linear-gradient(to left, rgba(51, 65, 85, 0.66) 0%, rgba(148, 163, 184, 0.46) 44%, rgba(203, 213, 225, 0.16) 76%, transparent 100%)`,
-                filter: isDark ? 'blur(12px)' : 'blur(9px)',
+                  ? `linear-gradient(to left, rgba(${frost.glowRgb}, 0.58) 0%, rgba(${frost.secondaryRgb}, 0.18) 46%, transparent 100%)`
+                  : `linear-gradient(to left, rgba(51, 65, 85, 0.58) 0%, rgba(148, 163, 184, 0.32) 44%, rgba(203, 213, 225, 0.08) 76%, transparent 100%)`,
+                transition: phase === 'done' ? 'opacity 540ms cubic-bezier(0.22, 1, 0.36, 1)' : undefined,
               }}
             />
 
-            {/* 360° perimeter luminous border ring — melts away swiftly on done */}
+            {/* Crisp 360° perimeter highlight ring — pure opacity fade */}
             <motion.div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-[inherit]"
-              animate={{opacity: isAuraActive ? 1 : phase === 'done' ? 0 : edgeProgress * (isDark ? 0.58 : 0.92)}}
-              transition={{duration: phase === 'done' ? 0.64 : 0.42, ease: [0.22, 1, 0.36, 1]}}
               style={{
-                padding: isDark ? '1.5px' : '2px',
-                background: isDark
-                  ? `linear-gradient(180deg, ${frost.edgeTop} 0%, ${frost.edgeSide} 52%, ${frost.edgeBottom} 100%)`
-                  : `linear-gradient(160deg, #334155 0%, #94A3B8 26%, #E2E8F0 48%, #64748B 74%, #1E293B 100%)`,
-                WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                WebkitMaskComposite: 'xor',
-                maskComposite: 'exclude',
+                opacity: isAuraActive ? 1 : phase === 'done' || !canLift ? 0 : edgeOpacity,
+                border: isDark
+                  ? '1.5px solid rgba(226, 232, 240, 0.55)'
+                  : '2px solid rgba(71, 85, 105, 0.58)',
+                transition: phase === 'done' ? 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1)' : undefined,
               }}
             />
 
-            {/* Bottom Frost aurora pool right behind the ↑ button */}
+            {/* Bottom Frost aurora pool (GPU scaleY + opacity, zero layout reflow!) */}
             <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[-38px] left-1/2 -translate-x-1/2 w-[142%] will-change-transform"
-              animate={{
-                height: bottomPoolHeight,
-                opacity: bottomPoolOpacity,
-                scaleY: isAuraActive ? 0.85 : phase === 'done' ? 0.5 : 1 + Math.max(0, dragLift) * 0.25,
-              }}
-              transition={
-                phase === 'dragging'
-                  ? {duration: 0.04}
-                  : {duration: phase === 'done' ? 0.7 : 0.48, ease: [0.22, 1, 0.36, 1]}
-              }
+              className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 w-[150%] h-[360px] will-change-transform"
               style={{
                 transformOrigin: 'bottom center',
+                scaleY: isAuraActive ? 1.12 : bottomPoolScaleY,
+                opacity: isAuraActive ? (isDark ? 0.52 : 0.72) : phase === 'done' || !canLift ? 0 : bottomPoolOpacity,
                 background: isDark
-                  ? `radial-gradient(ellipse 68% 72% at 50% 92%, ${frost.core} 0%, ${frost.mid} 34%, rgba(${frost.secondaryRgb}, 0.22) 64%, transparent 82%)`
-                  : `radial-gradient(ellipse 68% 74% at 50% 92%, rgba(51, 65, 85, 0.74) 0%, rgba(100, 116, 139, 0.52) 32%, rgba(148, 163, 184, 0.34) 58%, rgba(203, 213, 225, 0.14) 76%, transparent 86%)`,
-                filter: isDark ? 'blur(26px)' : 'blur(22px)',
+                  ? `radial-gradient(ellipse 66% 74% at 50% 90%, ${frost.core} 0%, ${frost.mid} 32%, rgba(${frost.secondaryRgb}, 0.16) 62%, transparent 82%)`
+                  : `radial-gradient(ellipse 66% 76% at 50% 90%, rgba(51, 65, 85, 0.68) 0%, rgba(100, 116, 139, 0.44) 32%, rgba(148, 163, 184, 0.24) 58%, transparent 82%)`,
+                transition: phase === 'done' ? 'opacity 560ms cubic-bezier(0.22, 1, 0.36, 1)' : undefined,
               }}
             />
 
-            {/* Ascending light plume chasing the ↑ button during drag */}
+            {/* Ascending light plume chasing the ↑ button during drag (locked 1:1 to GPU!) */}
             {isEntry && canLift && (
               <motion.div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 w-[200px] h-[200px] rounded-full will-change-transform"
+                className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 w-[260px] h-[260px] rounded-full will-change-transform"
                 style={{
+                  x: plumeX,
+                  y: plumeY,
+                  scale: plumeScale,
+                  opacity: plumeOpacity,
                   background: isDark
-                    ? `radial-gradient(circle, ${frost.core} 0%, ${frost.mid} 42%, transparent 74%)`
-                    : `radial-gradient(circle, rgba(226, 232, 240, 0.92) 0%, rgba(100, 116, 139, 0.56) 36%, rgba(148, 163, 184, 0.28) 60%, transparent 78%)`,
-                  filter: isDark ? 'blur(32px)' : 'blur(24px)',
-                  opacity: isDark
-                    ? Math.max(0.22, 0.28 + dragLift * 0.6)
-                    : Math.max(0.45, 0.52 + dragLift * 0.45),
-                  transform: `translate3d(${(dragX * 26).toFixed(1)}px, ${(-Math.max(0, dragLift) * maxHandleTravel * 0.9).toFixed(1)}px, 0) scale(${(0.95 + Math.max(0, dragLift) * 0.35).toFixed(3)})`,
+                    ? `radial-gradient(circle, ${frost.core} 0%, ${frost.mid} 32%, transparent 70%)`
+                    : `radial-gradient(circle, rgba(226, 232, 240, 0.9) 0%, rgba(100, 116, 139, 0.48) 34%, rgba(148, 163, 184, 0.18) 58%, transparent 76%)`,
                 }}
               />
             )}
@@ -721,9 +687,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             {/* ── TOP DRAG HANDLE + EXPENSE/INCOME PILL ── */}
             <motion.div
               onPointerDown={(e) => dragControls.start(e)}
-              animate={{opacity: isEntry ? Math.max(0.2, 1 - dragLift * 0.9) : 0}}
-              transition={phase === 'dragging' ? {duration: 0.04} : {duration: 0.28}}
-              style={{pointerEvents: isEntry ? 'auto' : 'none'}}
+              style={{
+                opacity: isEntry ? topBarOpacity : 0,
+                pointerEvents: isEntry ? 'auto' : 'none',
+                transition: isEntry ? undefined : 'opacity 240ms ease',
+              }}
               className="relative z-20 touch-none cursor-grab active:cursor-grabbing shrink-0 px-5 pt-3 pb-1"
             >
               <div className="flex justify-center pb-2.5">
@@ -786,13 +754,14 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
             {/* ── CENTER HERO AMOUNT + NOTE PILL (stays proud while lifting!) ── */}
             <motion.div
-              animate={{
+              style={{
                 opacity: isEntry ? 1 : 0,
-                scale: phase === 'dragging' ? 1 - Math.max(0, dragLift) * 0.05 : isEntry ? 1 : 0.92,
-                y: phase === 'dragging' ? -Math.max(0, dragLift) * 14 : isEntry ? 0 : -22,
+                scale: amountScale,
+                y: amountY,
+                pointerEvents: isEntry ? 'auto' : 'none',
+                willChange: 'transform, opacity',
+                transition: isEntry ? undefined : 'opacity 220ms ease',
               }}
-              transition={phase === 'dragging' ? {duration: 0.04} : {duration: 0.3, ease: [0.16, 1, 0.3, 1]}}
-              style={{pointerEvents: isEntry ? 'auto' : 'none'}}
               className="relative z-20 flex-1 flex flex-col items-center justify-center min-h-[144px] px-5"
             >
               <div className={shakeAmount ? 'animate-shake-x' : ''}>
@@ -815,8 +784,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
               {/* Note pill + text-only quick chips softly recede when lifting */}
               <motion.div
-                animate={{opacity: entryFadeOpacity}}
-                transition={phase === 'dragging' ? {duration: 0.04} : {duration: 0.25}}
+                style={{opacity: chromeOpacity}}
                 className="w-full flex flex-col items-center"
               >
                 <motion.button
@@ -868,17 +836,15 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </motion.div>
             </motion.div>
 
-            {/* ── ACCOUNT WHEEL + KEYPAD (softly fade & blur away during lift!) ── */}
+            {/* ── ACCOUNT WHEEL + KEYPAD (GPU opacity + scale only, zero blur rasterization!) ── */}
             <motion.div
-              animate={{
-                opacity: entryFadeOpacity,
-                scale: phase === 'dragging' ? 1 - Math.max(0, dragLift) * 0.04 : 1,
-                y: phase === 'dragging' ? Math.max(0, dragLift) * 16 : 0,
-              }}
-              transition={phase === 'dragging' ? {duration: 0.04} : {duration: 0.28, ease: [0.16, 1, 0.3, 1]}}
               style={{
+                opacity: isEntry ? chromeOpacity : 0,
+                scale: keypadScale,
+                y: keypadY,
                 pointerEvents: isEntry ? 'auto' : 'none',
-                filter: phase === 'dragging' && dragLift > 0.05 ? `blur(${(dragLift * 4).toFixed(1)}px)` : undefined,
+                willChange: 'transform, opacity',
+                transition: isEntry ? undefined : 'opacity 220ms ease',
               }}
               className="relative z-20 shrink-0"
             >
@@ -930,12 +896,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               style={{pointerEvents: isEntry ? 'auto' : 'none'}}
             >
               <motion.p
-                className="text-[11px] font-semibold tracking-[0.01em] text-[#52525B] dark:text-white/75"
-                animate={{
-                  y: phase === 'dragging' ? Math.max(-maxHandleTravel * 0.28, -dragLift * 54) : 0,
+                className="text-[11px] font-semibold tracking-[0.01em] text-[#52525B] dark:text-white/75 will-change-transform"
+                style={{
+                  y: labelY,
                   opacity: canLift ? (readyToRelease ? 1 : 0.85) : 0.45,
                 }}
-                transition={phase === 'dragging' ? {duration: 0.04} : {duration: 0.22}}
               >
                 {!canLift
                   ? 'Enter an amount'
@@ -965,29 +930,24 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                 )}
 
                 <motion.div
-                  animate={{
-                    x: dragX * 24,
-                    y: -Math.max(0, dragLift) * maxHandleTravel,
-                    scale: readyToRelease ? 1.1 : phase === 'dragging' ? 1.04 : 1,
+                  style={{
+                    x: handleX,
+                    y: handleY,
+                    scale: handleScale,
+                    willChange: 'transform',
                   }}
-                  transition={
-                    phase === 'dragging'
-                      ? {type: 'spring', stiffness: 520, damping: 34, mass: 0.55}
-                      : {type: 'spring', stiffness: 300, damping: 24}
-                  }
                   className="relative flex items-center justify-center"
                 >
                   {canLift && (
                     <motion.span
                       aria-hidden="true"
-                      className="pointer-events-none absolute w-[76px] h-[76px] rounded-full"
-                      animate={{scale: [0.95, 1.2, 0.95], opacity: isDark ? [0.28, 0.56, 0.28] : [0.55, 0.85, 0.55]}}
+                      className="pointer-events-none absolute w-[92px] h-[92px] rounded-full"
+                      animate={{scale: [0.94, 1.18, 0.94], opacity: isDark ? [0.28, 0.56, 0.28] : [0.55, 0.85, 0.55]}}
                       transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
                       style={{
                         background: isDark
-                          ? `radial-gradient(circle, rgba(255,255,255,0.72) 0%, rgba(${frost.glowRgb},0.35) 55%, transparent 78%)`
-                          : `radial-gradient(circle, rgba(203,213,225,0.92) 0%, rgba(100,116,139,0.58) 46%, rgba(51,65,85,0.24) 68%, transparent 82%)`,
-                        filter: isDark ? 'blur(10px)' : 'blur(8px)',
+                          ? `radial-gradient(circle, rgba(255,255,255,0.62) 0%, rgba(${frost.glowRgb},0.28) 46%, transparent 74%)`
+                          : `radial-gradient(circle, rgba(203,213,225,0.88) 0%, rgba(100,116,139,0.5) 42%, rgba(51,65,85,0.18) 64%, transparent 80%)`,
                       }}
                     />
                   )}
@@ -1046,13 +1006,11 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                         opacity: {duration: 0.34, ease: 'easeOut'},
                       }}
                       style={{
-                        width: 58,
-                        height: 58,
+                        width: 72,
+                        height: 72,
                         background: isDark
-                          ? `radial-gradient(circle, #FFFFFF 0%, rgba(${frost.glowRgb}, 0.85) 45%, transparent 76%)`
-                          : `radial-gradient(circle at 36% 32%, #FFFFFF 0%, #CBD5E1 30%, #64748B 58%, rgba(30,41,59,0.65) 74%, transparent 86%)`,
-                        filter: isDark ? 'blur(10px)' : 'blur(6px)',
-                        boxShadow: isDark ? undefined : '0 10px 28px rgba(30,41,59,0.34)',
+                          ? `radial-gradient(circle, #FFFFFF 0%, rgba(${frost.glowRgb}, 0.72) 38%, transparent 72%)`
+                          : `radial-gradient(circle at 38% 34%, #FFFFFF 0%, #CBD5E1 30%, #64748B 56%, rgba(30,41,59,0.5) 72%, transparent 86%)`,
                       }}
                     />
 
