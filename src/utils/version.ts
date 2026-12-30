@@ -1,5 +1,5 @@
-export const CURRENT_APP_VERSION = '1.2.0';
-export const CURRENT_NATIVE_VERSION = '1.2.0';
+export const CURRENT_APP_VERSION = '1.2.1';
+export const CURRENT_NATIVE_VERSION = '1.2.1';
 export const VERSION_ENDPOINT = 'https://rune-expense-tracker.vercel.app/version.json';
 export const DEFAULT_RELEASE_URL = 'https://github.com/dinesh4o/rune/releases/latest';
 

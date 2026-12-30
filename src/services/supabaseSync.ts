@@ -17,10 +17,34 @@ export interface AuthResult {
   user?: User | null;
   session?: Session | null;
   needsEmailConfirmation?: boolean;
+  externalBrowser?: boolean;
   error?: string;
 }
 
+export interface RuneNativeBridge {
+  setSystemBarsTheme?: (dark: boolean) => void;
+  openAuthUrl?: (url: string) => void;
+  consumePendingAuthUrl?: () => string | null;
+}
+
+type RuneWindow = Window & {
+  Capacitor?: {isNativePlatform?: () => boolean};
+  RuneNative?: RuneNativeBridge;
+  __runePendingAuthUrl?: string | null;
+};
+
 const DEFAULT_PUBLIC_SITE_URL = 'https://rune-expense-tracker.vercel.app';
+const NATIVE_OAUTH_REDIRECT = 'app.rune.tracker://auth/callback';
+
+function getRuneWindow(): RuneWindow | null {
+  return typeof window === 'undefined' ? null : (window as RuneWindow);
+}
+
+export function isNativeApp(): boolean {
+  const win = getRuneWindow();
+  if (!win) return false;
+  return Boolean(win.Capacitor?.isNativePlatform?.() || win.RuneNative?.openAuthUrl);
+}
 
 function getPublicSiteUrl(): string {
   const configured = (import.meta.env.VITE_PUBLIC_SITE_URL as string | undefined)?.trim();
@@ -33,12 +57,12 @@ function getEmailRedirectUrl(): string {
 }
 
 function getOAuthRedirectUrl(): string {
-  if (typeof window === 'undefined') return `${getPublicSiteUrl()}/`;
-  const cap = (window as Window & {Capacitor?: {isNativePlatform?: () => boolean}}).Capacitor;
-  if (cap?.isNativePlatform?.()) {
-    return 'app.rune.tracker://auth/callback';
+  const win = getRuneWindow();
+  if (!win) return `${getPublicSiteUrl()}/`;
+  if (isNativeApp()) {
+    return NATIVE_OAUTH_REDIRECT;
   }
-  return `${window.location.origin}/`;
+  return `${win.location.origin}/`;
 }
 
 function isMissingTableError(error: {code?: string; message?: string} | null): boolean {
@@ -146,20 +170,38 @@ export async function signUpWithEmail(
   };
 }
 
-export async function signInWithGoogle(): Promise<AuthResult> {
+export async function launchGoogleOAuth(options?: {
+  scopes?: string;
+  queryParams?: Record<string, string>;
+}): Promise<AuthResult> {
   if (!supabase || !isSupabaseConfigured) {
     return {ok: false, error: 'Supabase is not configured. Check your .env file.'};
   }
-  const {error} = await supabase.auth.signInWithOAuth({
+
+  const native = isNativeApp();
+  const win = getRuneWindow();
+  const openExternal = win?.RuneNative?.openAuthUrl;
+
+  if (native && typeof openExternal !== 'function') {
+    return {
+      ok: false,
+      error: 'Update to the latest Rune APK (v1.2.1+) to sign in with Google.',
+    };
+  }
+
+  const {data, error} = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: getOAuthRedirectUrl(),
-      queryParams: {
+      scopes: options?.scopes,
+      skipBrowserRedirect: native,
+      queryParams: options?.queryParams ?? {
         access_type: 'offline',
         prompt: 'select_account',
       },
     },
   });
+
   if (error) {
     const msg = error.message.toLowerCase();
     if (msg.includes('provider') && (msg.includes('enabled') || msg.includes('supported'))) {
@@ -170,7 +212,76 @@ export async function signInWithGoogle(): Promise<AuthResult> {
     }
     return {ok: false, error: error.message};
   }
+
+  if (native) {
+    if (!data?.url) {
+      return {ok: false, error: 'Could not prepare Google sign-in link.'};
+    }
+    openExternal!(data.url);
+    return {ok: true, externalBrowser: true};
+  }
+
   return {ok: true};
+}
+
+export async function signInWithGoogle(): Promise<AuthResult> {
+  return launchGoogleOAuth({
+    queryParams: {
+      access_type: 'offline',
+      prompt: 'select_account',
+    },
+  });
+}
+
+const handledOAuthCallbacks = new Set<string>();
+
+/** Handles native Android deep-link OAuth callbacks (PKCE code or implicit hash tokens). */
+export async function handleOAuthCallbackUrl(rawUrl: string): Promise<{ok: boolean; error?: string; ignored?: boolean}> {
+  if (!supabase || !rawUrl) return {ok: false, ignored: true};
+  if (handledOAuthCallbacks.has(rawUrl)) return {ok: true, ignored: true};
+  handledOAuthCallbacks.add(rawUrl);
+
+  try {
+    // Normalize custom scheme URLs so URL() parses query and hash reliably everywhere
+    const normalized = rawUrl.replace(/^app\.rune\.tracker:\/\//i, 'https://rune-callback.local/');
+    const parsed = new URL(normalized);
+    const hashParams = new URLSearchParams(parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash);
+
+    const errDesc =
+      parsed.searchParams.get('error_description') ??
+      hashParams.get('error_description') ??
+      parsed.searchParams.get('error') ??
+      hashParams.get('error');
+
+    if (errDesc) {
+      return {ok: false, error: decodeURIComponent(errDesc.replace(/\+/g, ' '))};
+    }
+
+    const code = parsed.searchParams.get('code');
+    if (code) {
+      const {error} = await supabase.auth.exchangeCodeForSession(code);
+      if (error) return {ok: false, error: error.message};
+      return {ok: true};
+    }
+
+    const accessToken = hashParams.get('access_token');
+    const refreshToken = hashParams.get('refresh_token');
+    if (accessToken && refreshToken) {
+      const {error} = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+      if (error) return {ok: false, error: error.message};
+      return {ok: true};
+    }
+
+    return {ok: false, ignored: true};
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Failed to complete Google sign-in.',
+    };
+  }
 }
 
 export async function sendPasswordReset(email: string): Promise<AuthResult> {

@@ -32,6 +32,7 @@ import {
   deleteCloudRow,
   deriveProfileFromUser,
   fetchCloudState,
+  handleOAuthCallbackUrl,
   hasLocalOnboardingCompleted,
   markCloudOnboardingComplete,
   markLocalOnboardingCompleted,
@@ -159,8 +160,42 @@ export default function App() {
       }
     });
 
+    // Process native Android deep-link OAuth callbacks (both warm resume and cold start)
+    const processOAuthUrl = async (rawUrl: string | null | undefined) => {
+      if (!rawUrl || !active) return;
+      const win = window as Window & {__runePendingAuthUrl?: string | null};
+      if (win.__runePendingAuthUrl === rawUrl) {
+        win.__runePendingAuthUrl = null;
+      }
+      const res = await handleOAuthCallbackUrl(rawUrl);
+      if (!active || res.ignored) return;
+      if (!res.ok && res.error) {
+        notify(res.error);
+        window.dispatchEvent(new CustomEvent('rune:oauth-error', {detail: res.error}));
+      }
+    };
+
+    const onOAuthCallback = (evt: Event) => {
+      const detail = (evt as CustomEvent<string>).detail;
+      void processOAuthUrl(detail);
+    };
+
+    window.addEventListener('rune:oauth-callback', onOAuthCallback);
+
+    const runeWin = window as Window & {
+      __runePendingAuthUrl?: string | null;
+      RuneNative?: {consumePendingAuthUrl?: () => string | null};
+    };
+    const pendingFromJs = runeWin.__runePendingAuthUrl;
+    const pendingFromNative = runeWin.RuneNative?.consumePendingAuthUrl?.() ?? null;
+    if (pendingFromJs) void processOAuthUrl(pendingFromJs);
+    if (pendingFromNative && pendingFromNative !== pendingFromJs) {
+      void processOAuthUrl(pendingFromNative);
+    }
+
     return () => {
       active = false;
+      window.removeEventListener('rune:oauth-callback', onOAuthCallback);
       sub.subscription.unsubscribe();
     };
   }, []);

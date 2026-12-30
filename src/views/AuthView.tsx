@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'framer-motion';
 import {ChevronLeft, Eye, EyeOff, Loader2, Mail} from 'lucide-react';
 import type {TabId} from '../types';
@@ -60,6 +60,27 @@ export const AuthView: React.FC<AuthViewProps> = ({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  useEffect(() => {
+    const onOAuthError = (evt: Event) => {
+      const detail = (evt as CustomEvent<string>).detail;
+      setGoogleBusy(false);
+      if (detail) setError(detail);
+    };
+    const onReturnToApp = () => {
+      if (document.visibilityState === 'visible') {
+        window.setTimeout(() => setGoogleBusy(false), 600);
+      }
+    };
+    window.addEventListener('rune:oauth-error', onOAuthError);
+    document.addEventListener('visibilitychange', onReturnToApp);
+    window.addEventListener('focus', onReturnToApp);
+    return () => {
+      window.removeEventListener('rune:oauth-error', onOAuthError);
+      document.removeEventListener('visibilitychange', onReturnToApp);
+      window.removeEventListener('focus', onReturnToApp);
+    };
+  }, []);
+
   const handleGoogleSignIn = async () => {
     setError('');
     setNotice('');
@@ -68,8 +89,12 @@ export const AuthView: React.FC<AuthViewProps> = ({
     if (!result.ok) {
       setGoogleBusy(false);
       setError(result.error ?? 'Could not start Google sign-in.');
+      return;
     }
-    // On success, browser redirects to Google OAuth consent screen
+    if (result.externalBrowser) {
+      // Clear spinner gracefully in case the user cancels the browser sheet
+      window.setTimeout(() => setGoogleBusy(false), 2500);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

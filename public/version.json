@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
-  "nativeVersion": "1.2.0",
+  "version": "1.2.1",
+  "nativeVersion": "1.2.1",
   "updatedAt": "2026-12-30",
-  "notes": "Added Founder Admin OTA Update Controls, live Supabase OTA sync, and force-refresh cache control",
+  "notes": "Fixed Google OAuth and Drive Backup inside Android APK using Chrome Custom Tabs and direct PKCE deep-link callback",
   "releaseUrl": "https://github.com/dinesh4o/rune/releases/latest"
 }

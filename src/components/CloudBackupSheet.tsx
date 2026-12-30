@@ -2,6 +2,7 @@ import React, {useRef, useState} from 'react';
 import {Check, Download, FileSpreadsheet, Loader2, ShieldCheck, Upload} from 'lucide-react';
 import type {AppState} from '../types';
 import {supabase} from '../lib/supabase';
+import {launchGoogleOAuth} from '../services/supabaseSync';
 import {parseBackupJson, transactionsToCsv} from '../utils/finance';
 import {downloadTextFile} from '../utils/storage';
 import {ModalSheet} from './ModalSheet';
@@ -40,34 +41,16 @@ function saveDriveMeta(meta: DriveMeta): void {
   }
 }
 
-async function requestDriveScopeOAuth(): Promise<{ok: boolean; error?: string}> {
-  if (!supabase) return {ok: false, error: 'Supabase is not configured on this build.'};
-  const cap = (window as Window & {Capacitor?: {isNativePlatform?: () => boolean}}).Capacitor;
-  const redirectBase = cap?.isNativePlatform?.()
-    ? 'app.rune.tracker://auth/callback'
-    : `${window.location.origin}/`;
-
-  const {error} = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      scopes: DRIVE_SCOPE,
-      redirectTo: redirectBase,
-      queryParams: {
-        access_type: 'offline',
-        prompt: 'consent',
-        include_granted_scopes: 'true',
-      },
+async function requestDriveScopeOAuth(): Promise<{ok: boolean; externalBrowser?: boolean; error?: string}> {
+  const res = await launchGoogleOAuth({
+    scopes: DRIVE_SCOPE,
+    queryParams: {
+      access_type: 'offline',
+      prompt: 'consent',
+      include_granted_scopes: 'true',
     },
   });
-
-  if (error) {
-    const msg = error.message.toLowerCase();
-    if (msg.includes('provider') && (msg.includes('enabled') || msg.includes('supported'))) {
-      return {ok: false, error: 'Enable Google OAuth in Supabase Dashboard first.'};
-    }
-    return {ok: false, error: error.message};
-  }
-  return {ok: true};
+  return {ok: res.ok, externalBrowser: res.externalBrowser, error: res.error};
 }
 
 async function uploadJsonToGoogleDrive(
@@ -160,6 +143,9 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
         if (!res.ok) {
           setDriveError(res.error ?? 'Could not connect Google Drive.');
           setDriveBusy(false);
+        } else if (res.externalBrowser) {
+          setDriveNotice('Approve Google Drive access in the browser, then tap backup again.');
+          setDriveBusy(false);
         }
         return;
       }
@@ -179,6 +165,9 @@ export const CloudBackupSheet: React.FC<CloudBackupSheetProps> = ({
           if (!oauthRes.ok) {
             setDriveNotice('');
             setDriveError(oauthRes.error ?? 'Could not request Google Drive permission.');
+            setDriveBusy(false);
+          } else if (oauthRes.externalBrowser) {
+            setDriveNotice('Approve Google Drive access in the browser, then tap backup again.');
             setDriveBusy(false);
           }
           return;
