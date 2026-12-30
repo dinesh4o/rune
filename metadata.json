@@ -1,0 +1,6 @@
+{
+  "name": "Tally — Expenses & Subscriptions",
+  "description": "A minimal, fast expense and subscription tracker designed for mobile, Mac, and Windows with offline-first storage and calm visual clarity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

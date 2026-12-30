@@ -1,0 +1,14 @@
+{
+  "appId": "app.rune.tracker",
+  "appName": "Rune",
+  "webDir": "dist",
+  "server": {
+    "url": "https://rune-expense-tracker.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#F7F7F5",
+    "allowMixedContent": false
+  }
+}

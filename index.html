@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Rune — Personal &amp; Family Finance</title>
+    <meta
+      name="description"
+      content="Rune is a refined personal and family finance app for effortless expense tracking, subscriptions, shared budgets, and calm visual clarity."
+    />
+    <meta property="og:title" content="Rune — Personal & Family Finance" />
+    <meta
+      property="og:description"
+      content="Rune is a refined personal and family finance app for effortless expense tracking, subscriptions, shared budgets, and calm visual clarity."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F7F7F5" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Rune" />
+    <link rel="icon" type="image/png" href="/logo/rune-app-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          if (!localStorage.getItem('rune-theme-v2')) {
+            localStorage.setItem('rune-theme', 'light');
+            localStorage.setItem('rune-theme-v2', '1');
+          }
+          var saved = localStorage.getItem('rune-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var fsMap = { sm: '14.5px', md: '16px', lg: '17.5px', xl: '19px' };
+          var savedScale = localStorage.getItem('rune-font-scale');
+          if (savedScale && fsMap[savedScale]) {
+            document.documentElement.style.fontSize = fsMap[savedScale];
+          }
+        } catch (e) {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

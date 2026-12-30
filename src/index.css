@@ -1,0 +1,403 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-accent: #FFB800;
+  --color-accent-hover: #E5A600;
+  --color-accent-soft: #FFF6D6;
+  --color-paper: #F7F7F5;
+  --color-paper-soft: #EFEFEB;
+  --color-paper-line: #E6E6E0;
+  --color-ink: #111113;
+  --color-ink-muted: #71717A;
+  --color-obsidian: #07070A;
+  --color-obsidian-surface: #111116;
+  --color-obsidian-soft: #191921;
+  --color-obsidian-line: #23232D;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F7F7F5;
+    color: #111113;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  html.dark {
+    background-color: #07070A;
+    color: #FAFAFA;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: inherit;
+    color: inherit;
+    overflow-x: clip;
+  }
+
+  #root {
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Signature Rune spring & liquid motion system */
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes softPop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes digitPop {
+  0% {
+    opacity: 0.45;
+    transform: translateY(10px) scale(0.88);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes stepSlideForward {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stepSlideBack {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px); }
+  48% { transform: translateX(7px); }
+  74% { transform: translateX(-4px); }
+}
+
+@keyframes liftGlowPulse {
+  0%, 100% {
+    opacity: 0.34;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.68;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes splashMarkIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(18px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashBar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes ambientBreathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 58% 42% 52% 48% / 46% 58% 42% 54%;
+  }
+  50% {
+    border-radius: 42% 58% 44% 56% / 58% 42% 56% 44%;
+  }
+}
+
+@keyframes successScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes dockSpringUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-soft-pop {
+  animation: softPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-view-enter {
+  animation: viewEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-digit-pop {
+  animation: digitPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-step-forward {
+  animation: stepSlideForward 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-step-back {
+  animation: stepSlideBack 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-shake-x {
+  animation: shakeX 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.animate-lift-pulse {
+  animation: liftGlowPulse 2.1s ease-in-out infinite;
+}
+
+.animate-splash-mark {
+  animation: splashMarkIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-splash-bar {
+  animation: splashBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-ambient-breathe {
+  animation: ambientBreathe 4.2s ease-in-out infinite;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 4.2s ease-in-out infinite;
+}
+
+.animate-liquid-morph {
+  animation: liquidMorph 9s ease-in-out infinite;
+}
+
+.animate-success-scale {
+  animation: successScale 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-check-draw {
+  stroke-dasharray: 48;
+  animation: checkDraw 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+  stroke-dashoffset: 48;
+}
+
+.animate-ripple {
+  animation: rippleExpand 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dock-in {
+  animation: dockSpringUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Solid matte surface helper (removed glassmorphism clutter) */
+.rune-glass {
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 17, 19, 0.08);
+}
+
+.dark .rune-glass {
+  background: #0F0F14;
+  border-color: #1F1F27;
+}
+
+/* Soft elevated card surface preserving warm paper & FamPay obsidian */
+.rune-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(230, 230, 224, 0.8);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dark .rune-card {
+  background-color: #111116;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Metallic textured obsidian FamCard surface for video reveal */
+.rune-metal-card {
+  background:
+    radial-gradient(ellipse 90% 70% at 18% 12%, rgba(255, 255, 255, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 80% at 88% 86%, rgba(255, 255, 255, 0.06) 0%, transparent 60%),
+    linear-gradient(155deg, #27272E 0%, #141419 42%, #0B0B0E 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 28px 68px rgba(0, 0, 0, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-in,
+  .animate-soft-pop,
+  .animate-view-enter,
+  .animate-digit-pop,
+  .animate-step-forward,
+  .animate-step-back,
+  .animate-shake-x,
+  .animate-lift-pulse,
+  .animate-splash-mark,
+  .animate-splash-bar,
+  .animate-ambient-breathe,
+  .animate-gentle-float,
+  .animate-liquid-morph,
+  .animate-success-scale,
+  .animate-check-draw,
+  .animate-ripple,
+  .animate-dock-in {
+    animation: none !important;
+  }
+  .animate-check-draw {
+    stroke-dashoffset: 0;
+  }
+}
